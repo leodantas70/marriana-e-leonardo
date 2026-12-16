@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Marianna e Leonardo//Casamento//PT-BR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:casamento-marianna-leonardo-20270529
+DTSTAMP:20261215T000000Z
+DTSTART:20270529T150000Z
+SUMMARY:Casamento de Marianna e Leonardo
+LOCATION:Sítio da Vovó Binha\, Montes Claros - MG
+DESCRIPTION:Venha celebrar conosco! 29 de maio de 2027\, às 12h.
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR
