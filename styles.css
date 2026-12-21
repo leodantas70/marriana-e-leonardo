@@ -332,6 +332,87 @@ nav a[aria-current="page"] {
 .photo-viewer { width: min(1080px, calc(100% - 24px)); padding: 58px 14px 14px; }
 .photo-viewer img { display: block; max-width: 100%; max-height: 75dvh; margin: auto; }
 
+.recados-page {
+  width: min(100% - 42px, 760px);
+  min-height: 70vh;
+  margin: auto;
+}
+
+.recados-intro {
+  text-align: center;
+  padding: clamp(48px, 8vw, 96px) 0 42px;
+}
+
+.recados-intro > p { color: var(--muted); }
+
+.message-carousel {
+  border-top: 1px solid var(--line);
+  text-align: center;
+  padding: 32px 0 60px;
+}
+
+.message-carousel h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
+
+.message-card {
+  position: relative;
+  display: grid;
+  place-content: center;
+  min-height: 180px;
+  padding: clamp(25px, 6vw, 53px);
+  background: linear-gradient(145deg, var(--white), #f9f0e1);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 34px #622e3c13;
+}
+
+.message-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.message-card .form-help { margin: 0; }
+.message-card .text-link { justify-self: center; margin-top: 12px; }
+
+.message-card-quote {
+  display: block;
+  color: var(--gold);
+  font: 400 4rem/.78 var(--serif);
+}
+
+.message-card blockquote {
+  margin: 4px 0 18px;
+  font: 500 clamp(1.35rem, 3vw, 1.8rem)/1.45 var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-card-author {
+  color: var(--wine);
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.carousel-controls .button {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  font: 500 2rem/1 var(--serif);
+}
+
 .footer-link {
   color: var(--muted);
   font-size: .8125rem;

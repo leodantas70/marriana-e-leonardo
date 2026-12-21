@@ -11,12 +11,14 @@ const staticFiles = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/presentes.html', ['presentes.html', 'text/html; charset=utf-8']],
   ['/fotos.html', ['fotos.html', 'text/html; charset=utf-8']],
+  ['/recados.html', ['recados.html', 'text/html; charset=utf-8']],
   ['/privacidade.html', ['privacidade.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/convite.js', ['convite.js', 'text/javascript; charset=utf-8']],
   ['/presentes.js', ['presentes.js', 'text/javascript; charset=utf-8']],
   ['/fotos.js', ['fotos.js', 'text/javascript; charset=utf-8']],
+  ['/recados.js', ['recados.js', 'text/javascript; charset=utf-8']],
   ['/config.js', ['config.js', 'text/javascript; charset=utf-8']],
   ['/assets/monogram.svg', ['assets/monogram.svg', 'image/svg+xml']],
   ['/assets/botanical.svg', ['assets/botanical.svg', 'image/svg+xml']],
@@ -33,6 +35,12 @@ export function createWeddingServer({ dbPath = process.env.DATA_FILE || join(roo
     );`);
   const lookup = db.prepare('SELECT kind, payload FROM submissions WHERE id = ?');
   const insert = db.prepare('INSERT INTO submissions (id, kind, payload, created_at) VALUES (?, ?, ?, ?)');
+  const publicMessages = db.prepare(`
+    SELECT json_extract(payload, '$.name') AS name, json_extract(payload, '$.message') AS message
+    FROM submissions
+    WHERE kind = 'message' AND json_type(payload, '$.siteConsent') = 'true'
+    ORDER BY created_at DESC, rowid DESC
+  `);
   const rates = new Map();
   const securityHeaders = {
     'X-Content-Type-Options': 'nosniff',
@@ -56,6 +64,10 @@ export function createWeddingServer({ dbPath = process.env.DATA_FILE || join(roo
         const body = readFileSync(join(root, file[0]));
         res.writeHead(200, { ...securityHeaders, 'Content-Type': file[1], 'Content-Length': body.length, 'Cache-Control': 'no-cache' });
         return res.end(req.method === 'HEAD' ? undefined : body);
+      }
+      if (url.pathname === '/api/recados') {
+        if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'Método não permitido.' }, { Allow: 'GET' });
+        return json(res, 200, { ok: true, messages: publicMessages.all() });
       }
       if (!['/api/rsvp', '/api/messages'].includes(url.pathname)) return json(res, 404, { ok: false, error: 'Página não encontrada.' });
       if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Método não permitido.' }, { Allow: 'POST' });

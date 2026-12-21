@@ -22,6 +22,27 @@ async function start(options = {}) {
 const rsvp = () => ({ id: randomUUID(), adults: [{ name: 'Convidado Teste', email: 'convidado@example.com', phone: '(38) 99999-0000' }, { name: 'Outra Pessoa' }], olderChildren: ['Criança Teste'], youngerChildren: 2 });
 const message = (displayConsent = false) => ({ id: randomUUID(), name: 'Pessoa Teste', message: 'Muitas felicidades aos noivos!', displayConsent });
 
+test('o carrossel lista apenas nome e mensagem dos recados autorizados para o site', async () => {
+  const app = await start();
+  try {
+    const past = { ...message(true), name: 'Somente no casamento' };
+    const privateNote = { ...message(), name: 'Recado privado', siteConsent: false };
+    const publicNote = { ...message(), name: 'Recado público', siteConsent: true };
+    assert.equal((await app.post('/api/messages', past)).status, 201);
+    assert.equal((await app.post('/api/messages', { ...past, siteConsent: false })).status, 200);
+    assert.equal((await app.post('/api/messages', privateNote)).status, 201);
+    assert.equal((await app.post('/api/messages', publicNote)).status, 201);
+    assert.equal((await app.post('/api/messages', { ...message(), siteConsent: 'true' })).status, 400);
+    const response = await fetch(app.url + '/api/recados');
+    assert.deepEqual(await response.json(), {
+      ok: true,
+      messages: [{ name: publicNote.name, message: publicNote.message }],
+    });
+  } finally {
+    await app.close();
+  }
+});
+
 test('grava todos os convidados, contagem dos menores e consentimento; persiste após reinício', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'casamento-test-'));
   const dbPath = join(directory, 'test.sqlite');

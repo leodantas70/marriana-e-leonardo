@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#622e3c">
+  <meta name="description" content="Deixe um recado para Marianna e Leonardo e leia as mensagens compartilhadas pelos convidados.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Recados | Marianna & Leonardo">
+  <meta property="og:description" content="Deixe um recado para Marianna e Leonardo e leia as mensagens compartilhadas pelos convidados.">
+  <meta property="og:locale" content="pt_BR">
+  <title>Recados | Marianna & Leonardo</title>
+  <link rel="icon" href="assets/monogram.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="recados.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#principal">Ir para os recados</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Marianna e Leonardo, início">M<span>&</span>L</a>
+    <nav aria-label="Navegação principal">
+      <a href="index.html">O convite</a>
+      <a href="index.html#celebracao">A celebração</a>
+      <a href="presentes.html">Lista de presentes</a>
+      <a href="fotos.html">Fotos</a>
+      <a href="recados.html" aria-current="page">Recados</a>
+    </nav>
+    <a class="button button-small" href="index.html#confirmar-presenca">Confirmar presença</a>
+  </header>
+  <main id="principal" class="recados-page">
+    <div class="recados-intro">
+      <div class="small-ornament" aria-hidden="true"><span></span>♡<span></span></div>
+      <h1 class="page-title">Um recado para os noivos</h1>
+      <p>Deixe algumas palavras para guardarmos com carinho.</p>
+      <button class="button" type="button" data-open-message>Escrever um recado</button>
+    </div>
+    <section class="message-carousel" aria-labelledby="carousel-title">
+      <h2 id="carousel-title">Recados dos convidados</h2>
+      <div class="message-card">
+        <p id="carousel-status" class="form-help" role="status">Os recados autorizados para o site aparecerão aqui.</p>
+        <button class="text-link" type="button" id="retry-messages" hidden>Tentar novamente</button>
+        <div id="carousel-card" hidden>
+          <span class="message-card-quote" aria-hidden="true">“</span>
+          <blockquote id="carousel-message"></blockquote>
+          <p id="carousel-author" class="message-card-author"></p>
+        </div>
+      </div>
+      <div class="carousel-controls" id="carousel-controls" hidden>
+        <button class="button button-outline" type="button" id="previous-message" aria-label="Recado anterior">‹</button>
+        <span id="carousel-position" role="status"></span>
+        <button class="button button-outline" type="button" id="next-message" aria-label="Próximo recado">›</button>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand" href="index.html" aria-label="Voltar ao início">M<span>&</span>L</a><a class="footer-link" href="privacidade.html">Privacidade</a></footer>
+  <noscript><p class="noscript">Ative o JavaScript para ler e enviar recados.</p></noscript>
+  <dialog id="message-dialog" aria-labelledby="message-title">
+    <button class="close-dialog" aria-label="Fechar recado" data-close-dialog>×</button>
+    <div id="message-content">
+      <h2 id="message-title">Escreva seu recado</h2>
+      <form id="message-form">
+        <label class="field">Seu nome<input id="message-name" name="name" autocomplete="name" maxlength="120" required></label>
+        <label class="field">Sua mensagem<textarea id="message-text" name="message" rows="5" maxlength="2000" required></textarea></label>
+        <p class="character-count"><span id="message-count">0</span> / 2.000 caracteres</p>
+        <label class="consent"><input id="message-consent" name="displayConsent" type="checkbox"><span>Autorizo a exibição do meu nome e recado durante o casamento.</span></label>
+        <label class="consent"><input id="site-consent" name="siteConsent" type="checkbox"><span>Autorizo a publicação do meu nome e recado no carrossel público do site.</span></label>
+        <p class="form-help">As autorizações são opcionais. Com as duas desmarcadas, o recado fica só para os noivos.</p>
+        <p class="feedback error" id="message-error" role="alert"></p>
+        <button class="button" type="submit" id="message-submit">Enviar recado</button>
+      </form>
+    </div>
+    <section class="success-panel" id="message-success" hidden tabindex="-1">
+      <span class="success-icon" aria-hidden="true">♡</span>
+      <h2 id="message-success-heading">Seu carinho chegou.</h2>
+      <p>Obrigado por compartilhar essas palavras com a gente.</p>
+      <p class="signature">Marianna e Leonardo</p>
+      <button class="button" type="button" data-close-dialog>Voltar aos recados</button>
+    </section>
+  </dialog>
+</body>
+</html>

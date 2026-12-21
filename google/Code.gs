@@ -1,12 +1,14 @@
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
 const MAX_UPLOAD_BODY = 4 * Math.ceil(MAX_PHOTO_BYTES / 3) + 1024;
+const MESSAGE_COLUMNS = ['Envio', 'Recebido em', 'Nome', 'Mensagem', 'Pode exibir no casamento', 'Verificação do envio', 'Pode exibir no site'];
 
 class RequestError extends Error {}
 
 function doGet(event) {
   return respond_(() => {
-    if (event.parameter.action !== 'photos') throw new RequestError('Operação inválida.');
-    return listPhotos_(event.parameter.pageToken);
+    if (event.parameter.action === 'photos') return listPhotos_(event.parameter.pageToken);
+    if (event.parameter.action === 'messages') return listPublicMessages_();
+    throw new RequestError('Operação inválida.');
   });
 }
 
@@ -92,12 +94,28 @@ function validateRsvp_(data) {
 
 function validateMessage_(data) {
   if (typeof data?.displayConsent !== 'boolean') throw new RequestError('Autorização de exibição inválida.');
+  if (data.siteConsent !== undefined && typeof data.siteConsent !== 'boolean') throw new RequestError('Autorização de publicação inválida.');
   return {
     id: submissionId_(data.id),
     name: validatedText_(data.name, 'Nome', 120),
     message: validatedText_(data.message, 'Mensagem', 2000),
     displayConsent: data.displayConsent,
+    ...(data.siteConsent === true ? { siteConsent: true } : {}),
   };
+}
+
+function listPublicMessages_() {
+  const spreadsheetId = settings_().getProperty('SPREADSHEET_ID');
+  if (!spreadsheetId) return { messages: [] };
+  const sheet = SpreadsheetApp.openById(spreadsheetId).getSheetByName('Mensagens');
+  const lastRow = sheet?.getLastRow() || 0;
+  if (lastRow < 2 || sheet.getMaxColumns() < MESSAGE_COLUMNS.length) return { messages: [] };
+  const [header, ...rows] = sheet.getRange(1, 1, lastRow, MESSAGE_COLUMNS.length).getValues();
+  if (!MESSAGE_COLUMNS.every((name, index) => header[index] === name)) return { messages: [] };
+  const messages = rows.reverse()
+    .filter(row => row[6] === 'Sim' && typeof row[2] === 'string' && typeof row[3] === 'string' && row[2] && row[3])
+    .map(row => ({ name: row[2], message: row[3] }));
+  return { messages };
 }
 
 function spreadsheetText_(value) {
@@ -123,27 +141,39 @@ function saveSubmission_(kind, data) {
   const title = rsvp ? 'Convidados' : 'Mensagens';
   const columns = rsvp
     ? ['Confirmação', 'Recebido em', 'Grupo', 'Nome', 'E-mail', 'Telefone', 'Quantidade', 'Verificação do envio']
-    : ['Envio', 'Recebido em', 'Nome', 'Mensagem', 'Pode exibir no casamento', 'Verificação do envio'];
+    : MESSAGE_COLUMNS;
+  const digestColumn = rsvp ? columns.length : 6;
   const digest = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(data), Utilities.Charset.UTF_8));
   return withLock_(() => {
     const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
     const sheet = spreadsheet.getSheetByName(title) || spreadsheet.insertSheet(title);
+    if (sheet.getMaxColumns() < columns.length) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), columns.length - sheet.getMaxColumns());
+    }
     const header = sheet.getRange(1, 1, 1, columns.length);
-    if (!sheet.getLastRow()) {
+    const existingRows = sheet.getLastRow();
+    if (!existingRows) {
       header.setValues([columns]);
       sheet.setFrozenRows(1);
-      sheet.hideColumns(columns.length);
+      sheet.hideColumns(digestColumn);
     } else {
       const [currentColumns] = header.getValues();
-      if (columns.some((name, index) => name !== currentColumns[index])) {
+      if (columns.slice(0, digestColumn).some((name, index) => name !== currentColumns[index])) {
         throw new RequestError('A aba de respostas precisa ser configurada pelos noivos.');
       }
+      if (!rsvp && currentColumns[6] !== MESSAGE_COLUMNS[6]) {
+        if (currentColumns[6] !== '' || (existingRows > 1 && !sheet.getRange(2, 7, existingRows - 1, 1).isBlank())) {
+          throw new RequestError('A coluna de autorização para o site precisa ser configurada pelos noivos.');
+        }
+        sheet.getRange(1, 7).setValue(MESSAGE_COLUMNS[6]);
+        SpreadsheetApp.flush();
+      }
     }
-    const lastRow = sheet.getLastRow();
+    const lastRow = Math.max(1, existingRows);
     if (lastRow > 1) {
       const match = sheet.getRange(2, 1, lastRow - 1, 1).createTextFinder(data.id).matchEntireCell(true).findNext();
       if (match) {
-        if (sheet.getRange(match.getRow(), columns.length).getValue() !== digest) {
+        if (sheet.getRange(match.getRow(), digestColumn).getValue() !== digest) {
           throw new RequestError('Este envio já foi registrado com outros dados. Recarregue a página antes de enviar novamente.');
         }
         return { id: data.id };
@@ -152,6 +182,7 @@ function saveSubmission_(kind, data) {
     const received = new Date();
     const rows = rsvp ? guestRows_(data, received, digest) : [[
       data.id, received, spreadsheetText_(data.name), spreadsheetText_(data.message), data.displayConsent ? 'Sim' : 'Não', digest,
+      data.siteConsent === true ? 'Sim' : 'Não',
     ]];
     const missingRows = lastRow + rows.length - sheet.getMaxRows();
     if (missingRows > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missingRows);
