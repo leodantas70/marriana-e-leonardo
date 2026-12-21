@@ -8,7 +8,29 @@ const messageId = crypto.randomUUID();
 const adultDrafts = [];
 const childDrafts = [];
 
+const invitationEntry = $('#invitation-entry');
+const envelopeCover = $('.envelope-cover', invitationEntry);
+
 if (location.hash === '#presentes') location.replace('presentes.html');
+else if (location.hash) invitationEntry.open = true;
+
+envelopeCover.addEventListener('click', async event => {
+  event.preventDefault();
+  if (envelopeCover.classList.contains('is-opening')) return;
+  envelopeCover.classList.add('is-opening');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const flap = $('.envelope-flap', envelopeCover);
+    const animation = flap.animate(
+      [{ transform: 'rotateX(0)' }, { transform: 'rotateX(180deg)' }],
+      { duration: 460, easing: 'ease-in-out', fill: 'forwards' },
+    );
+    await animation.finished.catch(() => {});
+  }
+  invitationEntry.open = true;
+  envelopeCover.classList.remove('is-opening');
+  $('#couple-names').focus({ preventScroll: true });
+});
+
 function openRsvp() {
   openFormDialog(rsvpDialog);
 }

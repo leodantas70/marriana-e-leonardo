@@ -12,6 +12,129 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--white);co
 @media(max-width:380px){.wedding-date{gap:10px}.wedding-date strong{padding-inline:12px}.wedding-date>span,.wedding-date>div{letter-spacing:.04em}.site-header nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
+.envelope-cover {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 32px 22px;
+  list-style: none;
+  text-align: center;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 50% 38%, var(--white), var(--paper) 62%, var(--cream));
+}
+
+.invitation-entry[open] > .envelope-cover { display: none; }
+.envelope-cover::-webkit-details-marker, .invitation-message summary::-webkit-details-marker { display: none; }
+
+.envelope-cover-content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(24px, 5vh, 42px);
+  width: min(100%, 600px);
+}
+
+.envelope-names {
+  color: var(--wine);
+  font: 400 clamp(2.4rem, 8vw, 4.25rem)/1.06 var(--script);
+  text-wrap: balance;
+}
+
+.envelope-names span { color: var(--gold); font-size: .65em; }
+.envelope-cover:hover .button { background: var(--wine-dark); }
+.envelope-cover:focus-visible { outline: none; }
+.envelope-cover:focus-visible .button, .invitation-message summary:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
+}
+
+.envelope-art {
+  position: relative;
+  width: min(100%, 490px);
+  aspect-ratio: 1.65;
+  isolation: isolate;
+  perspective: 900px;
+  border: 1px solid #c4a987;
+  border-radius: 5px;
+  background: #dfcfba;
+  box-shadow: 0 28px 64px #48293426, 0 4px 12px #48293415;
+}
+
+.envelope-art::before {
+  content: '';
+  position: absolute;
+  inset: 6% 6% 5%;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--white);
+  transition: transform .42s ease-in-out;
+}
+
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(135deg, #e8d8c5, #f6ede0 48%, #e2d0b9);
+}
+
+.envelope-pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+  background: linear-gradient(0deg, #efe1cf, #f8efe4 80%);
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 68%;
+  border-radius: 4px 4px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  background: linear-gradient(#faf1e5, #e9d8c4);
+}
+
+.envelope-seal {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 3px;
+  width: clamp(48px, 15vw, 72px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 3px double #cc9c8d;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 23%, #875362, #622e3c 63%, #48212b);
+  box-shadow: 0 3px 8px #47252c52;
+  color: #f5e6cf;
+  font: italic clamp(1rem, 4vw, 1.5rem)/1 var(--serif);
+  transition: opacity .18s ease;
+}
+
+.envelope-seal span { color: #e4bd89; font-size: .68em; }
+.envelope-cover.is-opening .envelope-art::before { transform: translateY(-16%); }
+.envelope-cover.is-opening .envelope-seal { opacity: 0; }
+
+.invitation-message summary { list-style: none; }
+.invitation-message:not([open]) .read-less,
+.invitation-message[open] .read-more { display: none; }
+
+.invitation-message-content {
+  max-width: 650px;
+  margin: 26px auto 12px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.invitation-message-content .eyebrow { margin-bottom: 12px; }
+.invitation-message-content h2 { font-size: clamp(2.15rem, 4vw, 3rem); }
+
 nav a[aria-current="page"] {
   color: var(--wine);
   text-decoration: underline;

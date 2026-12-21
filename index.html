@@ -20,49 +20,69 @@
   <script src="convite.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#principal">Ir para o convite</a>
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="Marianna e Leonardo, início">M<span>&</span>L</a>
-    <nav aria-label="Navegação principal">
-      <a href="index.html" aria-current="page">O convite</a>
-      <a href="index.html#celebracao">A celebração</a>
-      <a href="presentes.html">Lista de presentes</a>
-      <a href="fotos.html">Fotos</a>
-    </nav>
-    <button class="button button-small" data-open-rsvp>Confirmar presença</button>
-  </header>
-  <main id="principal">
-    <section class="hero" id="convite" aria-labelledby="couple-names">
-      <div class="invitation-frame">
-        <img class="botanical botanical-top" src="assets/botanical.svg" alt="" aria-hidden="true">
-        <img class="botanical botanical-bottom" src="assets/botanical.svg" alt="" aria-hidden="true">
-        <div class="hero-content">
-          <p class="eyebrow">COM A BÊNÇÃO DE DEUS E O CARINHO DE VOCÊS</p>
-          <div class="small-ornament" aria-hidden="true"><span></span>♡<span></span></div>
-          <h1 id="couple-names">Marianna <span class="ampersand">&</span> Leonardo</h1>
-          <p class="hero-intro">Há momentos que só fazem sentido<br>quando compartilhados com quem amamos.</p>
-          <div class="wedding-date" aria-label="29 de maio de 2027, às 12 horas"><span>SÁBADO</span><strong>29</strong><div><span>MAIO DE 2027</span><span>ÀS 12H</span></div></div>
-          <p class="hero-place">Sítio da Vovó Binha <span>Montes Claros · Minas Gerais</span></p>
-          <button class="button" data-open-rsvp>Vou celebrar com vocês</button>
-          <a class="subtle-link" href="presentes.html">Um presente para os noivos</a>
+  <details class="invitation-entry" id="invitation-entry">
+    <summary class="envelope-cover" aria-label="Abrir convite de Marianna e Leonardo">
+      <span class="envelope-cover-content">
+        <span class="envelope-names" aria-hidden="true">Marianna <span>&</span> Leonardo</span>
+        <span class="envelope-art" aria-hidden="true">
+          <span class="envelope-pocket"></span>
+          <span class="envelope-flap"></span>
+          <span class="envelope-seal">M <span>&</span> L</span>
+        </span>
+        <span class="button" aria-hidden="true">Abrir convite</span>
+      </span>
+    </summary>
+    <a class="skip-link" href="#principal">Ir para o convite</a>
+    <header class="site-header">
+      <a class="brand" href="#convite" aria-label="Marianna e Leonardo, início">M<span>&</span>L</a>
+      <nav aria-label="Navegação principal">
+        <a href="#convite" aria-current="page">O convite</a>
+        <a href="#celebracao">A celebração</a>
+        <a href="presentes.html">Lista de presentes</a>
+        <a href="fotos.html">Fotos</a>
+      </nav>
+      <button class="button button-small" data-open-rsvp>Confirmar presença</button>
+    </header>
+    <main id="principal">
+      <section class="hero" id="convite" aria-labelledby="couple-names">
+        <div class="invitation-frame">
+          <img class="botanical botanical-top" src="assets/botanical.svg" alt="" aria-hidden="true">
+          <img class="botanical botanical-bottom" src="assets/botanical.svg" alt="" aria-hidden="true">
+          <div class="hero-content">
+            <p class="eyebrow">COM A BÊNÇÃO DE DEUS E O CARINHO DE VOCÊS</p>
+            <div class="small-ornament" aria-hidden="true"><span></span>♡<span></span></div>
+            <h1 id="couple-names" tabindex="-1">Marianna <span class="ampersand">&</span> Leonardo</h1>
+            <p class="hero-intro">Há momentos que só fazem sentido<br>quando compartilhados com quem amamos.</p>
+            <div class="wedding-date" aria-label="29 de maio de 2027, às 12 horas"><span>SÁBADO</span><strong>29</strong><div><span>MAIO DE 2027</span><span>ÀS 12H</span></div></div>
+            <p class="hero-place">Sítio da Vovó Binha <span>Montes Claros · Minas Gerais</span></p>
+            <details class="invitation-message">
+              <summary class="button"><span class="read-more">Ler mais</span><span class="read-less">Ler menos</span></summary>
+              <section class="invitation-message-content" aria-labelledby="letter-title">
+                <p class="eyebrow">UM CONVITE FEITO COM AMOR</p>
+                <h2 id="letter-title">Você faz parte da nossa história.</h2>
+                <div class="letter-copy">
+                  <p>Com amor e bondade, Deus abençoou a nossa história e preparou este momento tão especial para nós.</p>
+                  <p>Agora, queremos consagrar nossa união diante Dele e celebrar este momento ao lado de pessoas especiais como você.</p>
+                  <p>Sua presença tornará esse dia ainda mais <em>inesquecível.</em></p>
+                </div>
+                <p class="signature"><span>Com carinho,</span>Marianna e Leonardo</p>
+              </section>
+            </details>
+            <a class="subtle-link" href="presentes.html">Um presente para os noivos</a>
+          </div>
+          <span class="frame-caption">NOSSO SIM, PARA SEMPRE</span>
         </div>
-        <span class="frame-caption">NOSSO SIM, PARA SEMPRE</span>
-      </div>
-      <div class="hero-bottom"><span>M & L</span><p>Uma história de amor. Um novo capítulo.</p><span>29.05.2027</span></div>
-    </section>
-    <section class="letter section-pad" aria-labelledby="letter-title">
-      <p class="eyebrow">UM CONVITE FEITO COM AMOR</p><h2 id="letter-title">Você faz parte da nossa história.</h2>
-      <div class="letter-copy"><p>Com amor e bondade, Deus abençoou a nossa história e preparou este momento tão especial para nós.</p><p>Agora, queremos consagrar nossa união diante Dele e celebrar este momento ao lado de pessoas especiais como você.</p><p>Sua presença tornará esse dia ainda mais <em>inesquecível.</em></p></div>
-      <p class="signature"><span>Com carinho,</span>Marianna e Leonardo</p>
-    </section>
-    <section class="celebration section-pad" id="celebracao" aria-labelledby="celebration-title">
-      <div class="celebration-heading"><p class="eyebrow">RESERVE ESSE DIA NO CORAÇÃO</p><h2 id="celebration-title">O nosso grande dia</h2><p>Estamos esperando você para celebrar<br>o amor, a fé e a alegria de estarmos juntos.</p></div>
-      <div class="event-details"><div class="event-detail"><span class="detail-label">QUANDO</span><h3>29 de maio de 2027</h3><p>Sábado, às 12h</p><a class="text-link" href="casamento.ics" download>Salvar na agenda</a></div><div class="event-detail"><span class="detail-label">ONDE</span><h3>Sítio da Vovó Binha</h3><p>Montes Claros · MG</p><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=S%C3%ADtio+da+Vov%C3%B3+Binha+Montes+Claros+MG" target="_blank" rel="noopener noreferrer">Buscar local no mapa</a></div></div>
-    </section>
-    <section class="rsvp-banner section-pad" aria-labelledby="rsvp-title"><div><p class="eyebrow">A FESTA SÓ FICA COMPLETA COM VOCÊ</p><h2 id="rsvp-title">Podemos contar com a sua presença?</h2><p>Conte quem vem com você. É rapidinho e nos ajuda<br class="desktop-break"> a preparar cada detalhe com carinho.</p></div><button class="button button-light" data-open-rsvp>Confirmar minha presença</button></section>
-    <section class="closing"><div class="small-ornament" aria-hidden="true"><span></span>♡<span></span></div><p>“Nosso amor já foi reconhecido na Terra;<br>agora, receberá a bênção de Deus.”</p><span>MARIANNA & LEONARDO · 29.05.2027</span></section>
-  </main>
-  <footer><a class="brand" href="#convite" aria-label="Voltar ao início">M<span>&</span>L</a><a class="footer-link" href="privacidade.html">Privacidade</a></footer>
+        <div class="hero-bottom"><span>M & L</span><p>Uma história de amor. Um novo capítulo.</p><span>29.05.2027</span></div>
+      </section>
+      <section class="celebration section-pad" id="celebracao" aria-labelledby="celebration-title">
+        <div class="celebration-heading"><p class="eyebrow">RESERVE ESSE DIA NO CORAÇÃO</p><h2 id="celebration-title">O nosso grande dia</h2><p>Estamos esperando você para celebrar<br>o amor, a fé e a alegria de estarmos juntos.</p></div>
+        <div class="event-details"><div class="event-detail"><span class="detail-label">QUANDO</span><h3>29 de maio de 2027</h3><p>Sábado, às 12h</p><a class="text-link" href="casamento.ics" download>Salvar na agenda</a></div><div class="event-detail"><span class="detail-label">ONDE</span><h3>Sítio da Vovó Binha</h3><p>Montes Claros · MG</p><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=S%C3%ADtio+da+Vov%C3%B3+Binha+Montes+Claros+MG" target="_blank" rel="noopener noreferrer">Buscar local no mapa</a></div></div>
+      </section>
+      <section class="rsvp-banner section-pad" aria-labelledby="rsvp-title"><div><p class="eyebrow">A FESTA SÓ FICA COMPLETA COM VOCÊ</p><h2 id="rsvp-title">Podemos contar com a sua presença?</h2><p>Conte quem vem com você. É rapidinho e nos ajuda<br class="desktop-break"> a preparar cada detalhe com carinho.</p></div><button class="button button-light" data-open-rsvp>Confirmar minha presença</button></section>
+      <section class="closing"><div class="small-ornament" aria-hidden="true"><span></span>♡<span></span></div><p>“Nosso amor já foi reconhecido na Terra;<br>agora, receberá a bênção de Deus.”</p><span>MARIANNA & LEONARDO · 29.05.2027</span></section>
+    </main>
+    <footer><a class="brand" href="#convite" aria-label="Voltar ao início">M<span>&</span>L</a><a class="footer-link" href="privacidade.html">Privacidade</a></footer>
+  </details>
   <noscript><p class="noscript">Ative o JavaScript para confirmar presença.</p></noscript>
   <dialog id="rsvp-dialog" aria-labelledby="rsvp-dialog-title">
     <button class="close-dialog" aria-label="Fechar confirmação" data-close-dialog>×</button>
