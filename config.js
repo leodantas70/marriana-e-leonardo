@@ -4,4 +4,5 @@ window.WEDDING_CONFIG = Object.freeze({
   pixHolder: 'Leonardo Rocha Dantas',
   pixBank: '',
   namedChildrenFromAge: 9,
+  googleApiUrl: '',
 });

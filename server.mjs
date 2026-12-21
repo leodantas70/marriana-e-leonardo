@@ -9,8 +9,14 @@ const root = dirname(fileURLToPath(import.meta.url));
 const staticFiles = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/presentes.html', ['presentes.html', 'text/html; charset=utf-8']],
+  ['/fotos.html', ['fotos.html', 'text/html; charset=utf-8']],
+  ['/privacidade.html', ['privacidade.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/convite.js', ['convite.js', 'text/javascript; charset=utf-8']],
+  ['/presentes.js', ['presentes.js', 'text/javascript; charset=utf-8']],
+  ['/fotos.js', ['fotos.js', 'text/javascript; charset=utf-8']],
   ['/config.js', ['config.js', 'text/javascript; charset=utf-8']],
   ['/assets/monogram.svg', ['assets/monogram.svg', 'image/svg+xml']],
   ['/assets/botanical.svg', ['assets/botanical.svg', 'image/svg+xml']],
@@ -33,7 +39,7 @@ export function createWeddingServer({ dbPath = process.env.DATA_FILE || join(roo
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   };
   function json(res, status, body, headers = {}) {
     res.writeHead(status, { ...securityHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });

@@ -27,11 +27,13 @@ jobs:
           node-version: '24'
       - run: npm test
       - name: Preparar somente arquivos públicos
+        env:
+          WEDDING_GOOGLE_API_URL: ${{ vars.WEDDING_GOOGLE_API_URL }}
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js config.js casamento.ics _site/
+          cp index.html presentes.html fotos.html privacidade.html styles.css app.js convite.js presentes.js fotos.js config.js casamento.ics _site/
           cp -R assets _site/assets
-          printf '\nwindow.WEDDING_STATIC_PREVIEW = true;\n' >> _site/config.js
+          node -e 'const settings = { static: true, googleApiUrl: process.env.WEDDING_GOOGLE_API_URL || "" }; process.stdout.write("\nwindow.WEDDING_DEPLOYMENT = " + JSON.stringify(settings) + ";\n");' >> _site/config.js
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

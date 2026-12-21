@@ -11,3 +11,94 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--white);co
 .celebration-heading p:last-child,.gift-copy>p:not(.eyebrow),.rsvp-banner p:last-child,.success-panel p{font-size:1rem}
 @media(max-width:380px){.wedding-date{gap:10px}.wedding-date strong{padding-inline:12px}.wedding-date>span,.wedding-date>div{letter-spacing:.04em}.site-header nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+nav a[aria-current="page"] {
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.page-title {
+  font: 400 clamp(2.75rem, 5vw, 4.5rem)/1.06 var(--serif);
+  white-space: normal;
+  margin: 0 0 24px;
+}
+
+.photos-page {
+  width: min(100% - 42px, 1100px);
+  min-height: 66vh;
+  margin: auto;
+}
+
+.photos-intro {
+  max-width: 600px;
+  margin: auto;
+  padding: clamp(52px, 9vw, 110px) 0 48px;
+  text-align: center;
+}
+
+.photos-intro p { color: var(--muted); }
+.photos-intro .button { margin-top: 8px; }
+
+.photo-album {
+  border-top: 1px solid var(--line);
+  padding: 30px 0 56px;
+}
+
+.album-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.album-heading h2 {
+  font-size: clamp(2rem, 3vw, 2.7rem);
+  margin: 0;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr));
+  gap: clamp(8px, 2vw, 16px);
+  list-style: none;
+  margin: 22px 0;
+  padding: 0;
+}
+
+.photo-tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: zoom-in;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--cream);
+}
+
+.photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-viewer { width: min(1080px, calc(100% - 24px)); padding: 58px 14px 14px; }
+.photo-viewer img { display: block; max-width: 100%; max-height: 75dvh; margin: auto; }
+
+.footer-link {
+  color: var(--muted);
+  font-size: .8125rem;
+  text-underline-offset: 4px;
+}
+
+.privacy-page {
+  width: min(100% - 42px, 700px);
+  margin: auto;
+  padding: 64px 0;
+}
+
+.privacy-page h2 { font-size: 2rem; margin: 32px 0 12px; }
+
+@media (max-width: 700px) {
+  .site-header nav { justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+  .site-header nav a { font-size: .75rem; }
+  .footer-link { display: block; margin-top: 10px; }
+}

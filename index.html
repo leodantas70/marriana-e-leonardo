@@ -17,12 +17,18 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="convite.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#principal">Ir para o convite</a>
   <header class="site-header">
-    <a class="brand" href="#convite" aria-label="Marianna e Leonardo, início">M<span>&</span>L</a>
-    <nav aria-label="Navegação principal"><a href="#convite">O convite</a><a href="#celebracao">A celebração</a><a href="#presentes">Lista de presentes</a></nav>
+    <a class="brand" href="index.html" aria-label="Marianna e Leonardo, início">M<span>&</span>L</a>
+    <nav aria-label="Navegação principal">
+      <a href="index.html" aria-current="page">O convite</a>
+      <a href="index.html#celebracao">A celebração</a>
+      <a href="presentes.html">Lista de presentes</a>
+      <a href="fotos.html">Fotos</a>
+    </nav>
     <button class="button button-small" data-open-rsvp>Confirmar presença</button>
   </header>
   <main id="principal">
@@ -38,7 +44,7 @@
           <div class="wedding-date" aria-label="29 de maio de 2027, às 12 horas"><span>SÁBADO</span><strong>29</strong><div><span>MAIO DE 2027</span><span>ÀS 12H</span></div></div>
           <p class="hero-place">Sítio da Vovó Binha <span>Montes Claros · Minas Gerais</span></p>
           <button class="button" data-open-rsvp>Vou celebrar com vocês</button>
-          <a class="subtle-link" href="#presentes">Um presente para os noivos</a>
+          <a class="subtle-link" href="presentes.html">Um presente para os noivos</a>
         </div>
         <span class="frame-caption">NOSSO SIM, PARA SEMPRE</span>
       </div>
@@ -54,14 +60,10 @@
       <div class="event-details"><div class="event-detail"><span class="detail-label">QUANDO</span><h3>29 de maio de 2027</h3><p>Sábado, às 12h</p><a class="text-link" href="casamento.ics" download>Salvar na agenda</a></div><div class="event-detail"><span class="detail-label">ONDE</span><h3>Sítio da Vovó Binha</h3><p>Montes Claros · MG</p><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=S%C3%ADtio+da+Vov%C3%B3+Binha+Montes+Claros+MG" target="_blank" rel="noopener noreferrer">Buscar local no mapa</a></div></div>
     </section>
     <section class="rsvp-banner section-pad" aria-labelledby="rsvp-title"><div><p class="eyebrow">A FESTA SÓ FICA COMPLETA COM VOCÊ</p><h2 id="rsvp-title">Podemos contar com a sua presença?</h2><p>Conte quem vem com você. É rapidinho e nos ajuda<br class="desktop-break"> a preparar cada detalhe com carinho.</p></div><button class="button button-light" data-open-rsvp>Confirmar minha presença</button></section>
-    <section class="gifts section-pad" id="presentes" aria-labelledby="gifts-title">
-      <div class="gift-copy"><p class="eyebrow">PEQUENOS GESTOS, MUITO AMOR</p><h2 id="gifts-title">Um carinho para<br>o nosso novo capítulo.</h2><p>Sua presença é o nosso maior presente. Mas, se quiser nos presentear, preparamos uma forma simples de fazer parte dos nossos sonhos.</p><p>Em vez de uma lista tradicional, escolhemos receber esse carinho por Pix, com o valor que fizer sentido para você.</p><div class="gift-signature">Com amor, M & L</div></div>
-      <div class="gift-card"><span class="gift-symbol" aria-hidden="true">♡</span><p class="eyebrow">PRESENTE PARA OS NOIVOS</p><h3>Um gesto de carinho</h3><div id="pix-details"><p class="pix-unavailable">Os dados para presentear serão disponibilizados em breve.</p></div><p class="feedback" id="pix-feedback" role="status"></p><div class="message-invitation"><p>Ao enviar o presente, deixe uma mensagem para os noivos <button class="inline-link" data-open-message>clicando aqui.</button></p><span>Vamos guardar cada palavra com carinho.</span></div></div>
-    </section>
     <section class="closing"><div class="small-ornament" aria-hidden="true"><span></span>♡<span></span></div><p>“Nosso amor já foi reconhecido na Terra;<br>agora, receberá a bênção de Deus.”</p><span>MARIANNA & LEONARDO · 29.05.2027</span></section>
   </main>
-  <footer><a class="brand" href="#convite" aria-label="Voltar ao início">M<span>&</span>L</a><p>Feito de amor, para compartilhar com você.</p></footer>
-  <noscript><p class="noscript">Ative o JavaScript para confirmar presença e enviar uma mensagem aos noivos.</p></noscript>
+  <footer><a class="brand" href="#convite" aria-label="Voltar ao início">M<span>&</span>L</a><a class="footer-link" href="privacidade.html">Privacidade</a></footer>
+  <noscript><p class="noscript">Ative o JavaScript para confirmar presença.</p></noscript>
   <dialog id="rsvp-dialog" aria-labelledby="rsvp-dialog-title">
     <button class="close-dialog" aria-label="Fechar confirmação" data-close-dialog>×</button>
     <div id="rsvp-content"><p class="eyebrow">VAMOS CELEBRAR JUNTOS</p><h2 id="rsvp-dialog-title">Sua presença é especial.</h2><ol class="steps" aria-label="Etapas da confirmação"><li class="active" aria-current="step">Convidados</li><li>Seus dados</li><li>Revisão</li></ol>
@@ -83,8 +85,7 @@
         <p class="feedback error" id="rsvp-error" role="alert"></p><div class="form-actions"><button type="button" class="button button-outline" id="rsvp-back" hidden>Voltar</button><button type="submit" class="button" id="rsvp-next">Continuar</button></div>
       </form>
     </div>
-    <section class="success-panel" id="rsvp-success" hidden tabindex="-1"><span class="success-icon" aria-hidden="true">♡</span><p class="eyebrow">PRESENÇA CONFIRMADA</p><h2>Vai ser ainda mais especial<br>com você!</h2><p>Obrigado por fazer parte da nossa história. Esperamos você no dia 29 de maio, às 12h, para celebrar esse momento abençoado por Deus.</p><p id="confirmation-summary"></p><div class="success-gift"><h3>Quer deixar mais um carinho?</h3><p>Nossa lista de presentes por Pix está aqui, se você quiser nos presentear.</p><a href="#presentes" class="button" id="success-gift-link">Ver lista de presentes</a></div><button class="text-link" data-close-dialog>Voltar ao convite</button></section>
+    <section class="success-panel" id="rsvp-success" hidden tabindex="-1"><span class="success-icon" aria-hidden="true">♡</span><p class="eyebrow">PRESENÇA CONFIRMADA</p><h2>Vai ser ainda mais especial<br>com você!</h2><p>Obrigado por fazer parte da nossa história. Esperamos você no dia 29 de maio, às 12h, para celebrar esse momento abençoado por Deus.</p><p id="confirmation-summary"></p><div class="success-gift"><h3>Quer deixar mais um carinho?</h3><p>Nossa lista de presentes por Pix está aqui, se você quiser nos presentear.</p><a href="presentes.html" class="button" id="success-gift-link">Ver lista de presentes</a></div><button class="text-link" data-close-dialog>Voltar ao convite</button></section>
   </dialog>
-  <dialog id="message-dialog" aria-labelledby="message-title"><button class="close-dialog" aria-label="Fechar mensagem" data-close-dialog>×</button><div id="message-content"><p class="eyebrow">PALAVRAS QUE FICAM</p><h2 id="message-title">Um recado para os noivos</h2><p class="form-help">Seu carinho também pode vir em palavras.</p><form id="message-form"><label class="field">Seu nome<input id="message-name" name="name" autocomplete="name" maxlength="120" required placeholder="Como podemos chamar você?"></label><label class="field">Sua mensagem<textarea id="message-text" name="message" rows="5" maxlength="2000" required placeholder="Escreva aqui seu carinho para Marianna e Leonardo…"></textarea></label><p class="character-count"><span id="message-count">0</span> / 2.000 caracteres</p><label class="consent"><input id="message-consent" name="displayConsent" type="checkbox"><span>Autorizo que meu nome e esta mensagem sejam exibidos no casamento.<small>Opcional. Se não marcar, o recado fica só para os noivos.</small></span></label><p class="feedback error" id="message-error" role="alert"></p><button class="button" type="submit" id="message-submit">Enviar meu carinho</button></form></div><section class="success-panel" id="message-success" hidden tabindex="-1"><span class="success-icon" aria-hidden="true">♡</span><p class="eyebrow">MENSAGEM ENVIADA</p><h2>Seu carinho chegou.</h2><p>Obrigado por compartilhar palavras tão especiais com a gente. Vamos guardar esse recado no coração.</p><p class="signature">Marianna e Leonardo</p><button class="button" data-close-dialog>Voltar ao convite</button></section></dialog>
 </body>
 </html>
