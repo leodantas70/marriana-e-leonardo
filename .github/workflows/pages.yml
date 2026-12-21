@@ -29,12 +29,7 @@ jobs:
       - name: Preparar somente arquivos públicos
         env:
           WEDDING_GOOGLE_API_URL: ${{ vars.WEDDING_GOOGLE_API_URL }}
-        run: |
-          mkdir -p _site
-          cp index.html presentes.html fotos.html privacidade.html styles.css app.js convite.js presentes.js fotos.js config.js casamento.ics _site/
-          cp -R assets _site/assets
-          node -e 'const settings = { static: true, googleApiUrl: process.env.WEDDING_GOOGLE_API_URL || "" }; process.stdout.write("\nwindow.WEDDING_DEPLOYMENT = " + JSON.stringify(settings) + ";\n");' >> _site/config.js
-          touch _site/.nojekyll
+        run: node scripts/build-pages.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

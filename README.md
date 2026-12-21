@@ -4,7 +4,7 @@ O site reúne o [convite](index.html), a [lista de presentes](presentes.html) e 
 
 ## Publicar no GitHub Pages
 
-O [workflow](.github/workflows/pages.yml) publica o site estático a cada push em `main`. Em **Settings → Pages**, a fonte deve ser **GitHub Actions**. As páginas usam caminhos relativos para funcionar tanto no domínio do casamento quanto no endereço padrão do Pages.
+O [workflow](.github/workflows/pages.yml) publica o site estático a cada push em `main`. Em **Settings → Pages**, a fonte deve ser **GitHub Actions**. As páginas usam caminhos relativos para funcionar tanto no domínio do casamento quanto no endereço padrão do Pages. O build inclui uma assinatura do conteúdo no nome de cada arquivo JavaScript e CSS para evitar que páginas recentes carreguem versões antigas do cache.
 
 O navegador chama um aplicativo da Web do Google Apps Script. A planilha, a autorização do Google Fotos e o ID do álbum são gerenciados no Google. Sem a URL do aplicativo, os formulários do GitHub Pages exibem um aviso e a galeria fica aguardando a configuração.
 
