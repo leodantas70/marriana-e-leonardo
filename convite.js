@@ -14,20 +14,25 @@ const envelopeCover = $('.envelope-cover', invitationEntry);
 if (location.hash === '#presentes') location.replace('presentes.html');
 else if (location.hash) invitationEntry.open = true;
 
+function finishAnimations(element) {
+  return Promise.allSettled(element.getAnimations().map(animation => animation.finished));
+}
+
 envelopeCover.addEventListener('click', async event => {
   event.preventDefault();
-  if (envelopeCover.classList.contains('is-opening')) return;
-  envelopeCover.classList.add('is-opening');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const flap = $('.envelope-flap', envelopeCover);
-    const animation = flap.animate(
-      [{ transform: 'rotateX(0)' }, { transform: 'rotateX(180deg)' }],
-      { duration: 460, easing: 'ease-in-out', fill: 'forwards' },
-    );
-    await animation.finished.catch(() => {});
+  if (invitationEntry.classList.contains('is-opening')) return;
+  const canAnimate = typeof envelopeCover.getAnimations === 'function';
+
+  if (canAnimate) {
+    invitationEntry.classList.add('is-opening');
+    await finishAnimations($('.envelope-paper', envelopeCover));
+    invitationEntry.classList.add('is-revealing');
   }
   invitationEntry.open = true;
-  envelopeCover.classList.remove('is-opening');
+  if (canAnimate) {
+    await finishAnimations(envelopeCover);
+    invitationEntry.classList.remove('is-opening', 'is-revealing');
+  }
   $('#couple-names').focus({ preventScroll: true });
 });
 
