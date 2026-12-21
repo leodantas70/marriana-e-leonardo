@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="apresentacao.js" defer></script>
   <script src="recados.js" defer></script>
 </head>
 <body>
@@ -40,7 +41,10 @@
       <button class="button" type="button" data-open-message>Escrever um recado</button>
     </div>
     <section class="message-carousel" aria-labelledby="carousel-title">
-      <h2 id="carousel-title">Recados dos convidados</h2>
+      <div class="recados-heading">
+        <h2 id="carousel-title">Recados dos convidados</h2>
+        <button class="button button-outline" type="button" id="view-all-messages" disabled>Ver tudo</button>
+      </div>
       <div class="message-card">
         <p id="carousel-status" class="form-help" role="status">Os recados autorizados para o site aparecerão aqui.</p>
         <button class="text-link" type="button" id="retry-messages" hidden>Tentar novamente</button>

@@ -10,6 +10,7 @@ const retryMessages = $('#retry-messages');
 const carouselStatus = $('#carousel-status');
 const carouselCard = $('#carousel-card');
 const carouselControls = $('#carousel-controls');
+const viewAllMessages = $('#view-all-messages');
 let messageId = crypto.randomUUID();
 let sendingMessage = false;
 let publicMessages = [];
@@ -24,20 +25,26 @@ function showMessage(index) {
   $('#carousel-position').textContent = (currentMessage + 1) + ' de ' + publicMessages.length;
 }
 
+async function requestMessages(signal) {
+  const url = new URL(googleApiUrl || '/api/recados', location.href);
+  if (googleApiUrl) url.searchParams.set('action', 'messages');
+  const data = await (signal ? requestPresentationData(url, signal) : requestApi(url));
+  return data.messages;
+}
+
 async function loadMessages() {
   if (!googleApiUrl && window.WEDDING_DEPLOYMENT?.static) return;
   const load = ++messageLoad;
-  const url = new URL(googleApiUrl || '/api/recados', location.href);
-  if (googleApiUrl) url.searchParams.set('action', 'messages');
   if (carouselCard.hidden) {
     carouselStatus.textContent = 'Carregando recados…';
     carouselStatus.hidden = false;
   }
   retryMessages.hidden = true;
   try {
-    const data = await requestApi(url);
+    const messages = await requestMessages();
     if (load !== messageLoad) return;
-    publicMessages = data.messages;
+    publicMessages = messages;
+    viewAllMessages.disabled = !messages.length;
     carouselCard.hidden = !publicMessages.length;
     carouselControls.hidden = publicMessages.length < 2;
     carouselStatus.hidden = publicMessages.length > 0;
@@ -50,6 +57,21 @@ async function loadMessages() {
     retryMessages.hidden = false;
   }
 }
+
+createPresentation({
+  trigger: viewAllMessages,
+  title: 'Recados dos convidados',
+  load: requestMessages,
+  duration: ({ message }) => Math.max(8000, message.trim().split(/\s+/).length * 280 + 2500),
+  refreshAfter: 2 * 60 * 1000,
+  render({ name, message }) {
+    const card = element('article', 'message-card presentation-message');
+    const quote = element('span', 'message-card-quote', '“');
+    quote.setAttribute('aria-hidden', 'true');
+    card.append(quote, element('blockquote', '', message), element('p', 'message-card-author', name));
+    return card;
+  },
+});
 
 $('#previous-message').addEventListener('click', () => showMessage(currentMessage - 1));
 $('#next-message').addEventListener('click', () => showMessage(currentMessage + 1));

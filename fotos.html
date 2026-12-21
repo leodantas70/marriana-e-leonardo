@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="apresentacao.js" defer></script>
   <script src="fotos.js" defer></script>
 </head>
 <body>
@@ -42,7 +43,10 @@
     <section class="photo-album" aria-labelledby="album-title">
       <div class="album-heading">
         <h2 id="album-title">Nosso álbum</h2>
-        <button class="text-link" id="refresh-photos" hidden>Atualizar galeria</button>
+        <div class="album-actions">
+          <button class="text-link" id="refresh-photos" hidden>Atualizar galeria</button>
+          <button class="button button-outline" type="button" id="view-all-photos" disabled>Ver tudo</button>
+        </div>
       </div>
       <p id="gallery-status" class="feedback" role="status">O álbum será disponibilizado em breve.</p>
       <ul id="gallery" class="photo-grid"></ul>

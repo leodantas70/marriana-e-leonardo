@@ -19,6 +19,7 @@ const staticFiles = new Map([
   ['/presentes.js', ['presentes.js', 'text/javascript; charset=utf-8']],
   ['/fotos.js', ['fotos.js', 'text/javascript; charset=utf-8']],
   ['/recados.js', ['recados.js', 'text/javascript; charset=utf-8']],
+  ['/apresentacao.js', ['apresentacao.js', 'text/javascript; charset=utf-8']],
   ['/config.js', ['config.js', 'text/javascript; charset=utf-8']],
   ['/assets/monogram.svg', ['assets/monogram.svg', 'image/svg+xml']],
   ['/assets/botanical.svg', ['assets/botanical.svg', 'image/svg+xml']],

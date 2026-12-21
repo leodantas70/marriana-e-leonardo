@@ -2,6 +2,7 @@ const gallery = $('#gallery');
 const galleryStatus = $('#gallery-status');
 const morePhotos = $('#more-photos');
 const refreshPhotos = $('#refresh-photos');
+const viewAllPhotos = $('#view-all-photos');
 const openUpload = $('#open-photo-upload');
 const uploadDialog = $('#photo-upload');
 const viewer = $('#photo-viewer');
@@ -16,8 +17,12 @@ let galleryRequest = 0;
 let pendingFiles = [];
 let uploading = false;
 
+function isAlbumPhoto(photo) {
+  return photo?.id && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(photo.baseUrl);
+}
+
 function renderPhoto(photo) {
-  if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(photo.baseUrl) || displayedPhotos.has(photo.id)) return;
+  if (!isAlbumPhoto(photo) || displayedPhotos.has(photo.id)) return;
   displayedPhotos.add(photo.id);
   const label = `Foto ${displayedPhotos.size} do casamento`;
   const card = element('li');
@@ -40,18 +45,22 @@ function renderPhoto(photo) {
   gallery.append(card);
 }
 
-async function loadPhotos(reset) {
-  const request = ++galleryRequest;
+function requestPhotoPage(pageToken, signal) {
   const url = new URL(googleApiUrl);
   url.searchParams.set('action', 'photos');
-  if (!reset && nextPage) url.searchParams.set('pageToken', nextPage);
+  if (pageToken) url.searchParams.set('pageToken', pageToken);
+  return signal ? requestPresentationData(url, signal) : requestApi(url);
+}
+
+async function loadPhotos(reset) {
+  const request = ++galleryRequest;
   gallery.setAttribute('aria-busy', 'true');
   refreshPhotos.disabled = true;
   morePhotos.disabled = true;
   galleryStatus.classList.remove('error');
   galleryStatus.textContent = 'Carregando fotos…';
   try {
-    const data = await requestApi(url);
+    const data = await requestPhotoPage(reset ? '' : nextPage);
     if (request !== galleryRequest) return;
     if (reset) {
       gallery.replaceChildren();
@@ -60,6 +69,7 @@ async function loadPhotos(reset) {
     data.photos.forEach(renderPhoto);
     nextPage = data.nextPageToken || '';
     morePhotos.hidden = !nextPage;
+    viewAllPhotos.disabled = !displayedPhotos.size && !nextPage;
     openUpload.hidden = !data.uploadsEnabled;
     galleryStatus.textContent = displayedPhotos.size ? '' : 'O álbum ainda está vazio.';
   } catch (error) {
@@ -74,6 +84,38 @@ async function loadPhotos(reset) {
     }
   }
 }
+
+async function loadPhotoPresentation(signal) {
+  const photos = new Map();
+  const pages = new Set();
+  let pageToken = '';
+  do {
+    const page = await requestPhotoPage(pageToken, signal);
+    for (const photo of page.photos) if (isAlbumPhoto(photo)) photos.set(photo.id, photo);
+    pageToken = page.nextPageToken || '';
+    if (pages.has(pageToken)) throw new Error('Não foi possível carregar todas as fotos do álbum.');
+    pages.add(pageToken);
+  } while (pageToken);
+  return [...photos.values()];
+}
+
+createPresentation({
+  trigger: viewAllPhotos,
+  title: 'Fotos do casamento',
+  load: loadPhotoPresentation,
+  duration: () => 5000,
+  refreshAfter: 50 * 60 * 1000,
+  render(photo, index) {
+    const image = element('img', 'presentation-photo');
+    image.alt = 'Foto ' + (index + 1) + ' do casamento';
+    image.decoding = 'async';
+    image.src = photo.baseUrl + '=w2560-h2160';
+    image.addEventListener('error', () => {
+      image.replaceWith(element('p', 'presentation-status', 'Não foi possível carregar esta foto.'));
+    });
+    return image;
+  },
+});
 
 function encodeFile(file) {
   return new Promise((resolve, reject) => {

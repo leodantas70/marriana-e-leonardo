@@ -332,6 +332,108 @@ nav a[aria-current="page"] {
 .photo-viewer { width: min(1080px, calc(100% - 24px)); padding: 58px 14px 14px; }
 .photo-viewer img { display: block; max-width: 100%; max-height: 75dvh; margin: auto; }
 
+.album-actions, .recados-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.recados-heading { justify-content: space-between; margin-bottom: 22px; }
+.recados-heading h2 { margin: 0; }
+:is(#view-all-photos, #view-all-messages):disabled { cursor: not-allowed; }
+
+.presentation-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #21151b;
+}
+
+.presentation-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  color: var(--white);
+  background: radial-gradient(ellipse at 50% 36%, var(--wine-dark), #21151b 76%);
+}
+
+.presentation-header, .presentation-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px clamp(14px, 3vw, 36px);
+}
+
+.presentation-header { justify-content: space-between; }
+.presentation-header h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.3vw, 2.2rem);
+  color: var(--white);
+}
+
+.presentation-controls { flex-wrap: wrap; justify-content: center; }
+.presentation-screen .button { min-height: 44px; padding: 8px 15px; border-color: #e2bd8770; }
+.presentation-controls :is([data-presentation-previous], [data-presentation-next]) {
+  min-width: 45px;
+  padding: 0;
+  font: 500 1.9rem/1 var(--serif);
+}
+
+.presentation-position { min-width: 4ch; color: #f1dccc; text-align: center; font-size: .875rem; }
+
+.presentation-stage {
+  min-width: 0;
+  min-height: 0;
+  padding-inline: clamp(12px, 2.5vw, 28px);
+  overflow: auto;
+  container-type: size;
+}
+
+.presentation-stage:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.presentation-slide {
+  display: grid;
+  justify-items: center;
+  align-items: safe center;
+  min-height: 100%;
+}
+
+.presentation-status {
+  display: grid;
+  place-content: center;
+  min-height: 100%;
+  text-align: center;
+  margin: 0;
+}
+
+.presentation-photo {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 150px);
+  max-height: 100cqh;
+  object-fit: contain;
+}
+
+.presentation-message {
+  width: min(100%, 860px);
+  color: var(--ink);
+  text-align: center;
+}
+
+.presentation-message blockquote { font-size: clamp(1.35rem, 4vw, 2.4rem); }
+
 .recados-page {
   width: min(100% - 42px, 760px);
   min-height: 70vh;
