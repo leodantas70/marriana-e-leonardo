@@ -3,6 +3,17 @@ function requestPresentationData(url, signal) {
   return requestApi(url, { signal: requestSignal });
 }
 
+function waitForPresentationPhoto(image) {
+  return new Promise(resolve => {
+    const timeout = setTimeout(resolve, 4000);
+    function finish() {
+      clearTimeout(timeout);
+      resolve();
+    }
+    image.decode().then(finish, finish);
+  });
+}
+
 function createPresentation({ trigger, title, load, render, duration, refreshAfter }) {
   const dialog = element('dialog', 'presentation-dialog');
   dialog.setAttribute('aria-labelledby', 'presentation-title');
@@ -38,13 +49,45 @@ function createPresentation({ trigger, title, load, render, duration, refreshAft
 
   function scheduleAdvance(run) {
     clearTimeout(run.advanceTimer);
-    if (run.playing && !document.hidden && run.items.length > 1) {
+    if (run.playing && !run.pendingFrame && !document.hidden && run.items.length > 1) {
       run.advanceTimer = setTimeout(() => move(1), duration(run.items[run.index]));
     }
   }
 
-  function showSlide(run) {
-    slide.replaceChildren(render(run.items[run.index], run.index));
+  async function showSlide(run) {
+    clearTimeout(run.advanceTimer);
+    const frame = element('div', 'presentation-frame');
+    const content = render(run.items[run.index], run.index);
+    frame.append(content);
+    run.pendingFrame = frame;
+    if (content instanceof HTMLImageElement && !content.complete && typeof content.decode === 'function') {
+      await waitForPresentationPhoto(content);
+    }
+    if (current !== run || run.pendingFrame !== frame) return;
+    run.pendingFrame = null;
+
+    const previous = slide.lastElementChild;
+    status.hidden = true;
+    slide.hidden = false;
+    controls.hidden = run.items.length < 2;
+    slide.replaceChildren(frame);
+    if (typeof frame.animate === 'function') {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const timing = { duration: reduced ? 180 : 480, easing: 'ease-in-out' };
+      if (previous) {
+        previous.classList.add('presentation-frame-outgoing');
+        previous.setAttribute('aria-hidden', 'true');
+        slide.prepend(previous);
+        previous.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: 'forwards' })
+          .finished.then(() => previous.remove(), () => previous.remove());
+      }
+      frame.animate(
+        reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        timing,
+      );
+    }
     position.textContent = (run.index + 1) + ' de ' + run.items.length;
     stage.scrollTop = 0;
     scheduleAdvance(run);
@@ -67,18 +110,20 @@ function createPresentation({ trigger, title, load, render, duration, refreshAft
         : -1;
       run.items = items;
       run.index = retainedIndex >= 0 ? retainedIndex : 0;
-      controls.hidden = items.length < 2;
-      status.hidden = items.length > 0;
-      slide.hidden = !items.length;
       if (items.length) {
         if (retainedIndex < 0 || selected.baseUrl !== items[run.index].baseUrl) {
           showSlide(run);
         } else {
+          controls.hidden = items.length < 2;
           position.textContent = (run.index + 1) + ' de ' + items.length;
           if (previousCount < 2 && items.length > 1) scheduleAdvance(run);
         }
       } else {
         clearTimeout(run.advanceTimer);
+        run.pendingFrame = null;
+        controls.hidden = true;
+        status.hidden = false;
+        slide.hidden = true;
         slide.replaceChildren();
         status.textContent = 'Ainda não há conteúdo para apresentar.';
       }

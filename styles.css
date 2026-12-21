@@ -404,10 +404,26 @@ nav a[aria-current="page"] {
 }
 
 .presentation-slide {
+  position: relative;
+  min-height: 100%;
+}
+
+.presentation-slide:not([hidden]), .presentation-frame {
   display: grid;
   justify-items: center;
   align-items: safe center;
-  min-height: 100%;
+}
+
+.presentation-frame {
+  width: 100%;
+  min-width: 0;
+}
+
+.presentation-frame-outgoing {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
 }
 
 .presentation-status {
