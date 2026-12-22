@@ -31,7 +31,11 @@ async function requestApi(url, options = {}) {
       credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(20000), ...options,
     });
     const data = await response.json().catch(() => null);
-    if (!response.ok || !data?.ok) throw new Error(data?.error || 'O serviço está indisponível no momento. Tente novamente em instantes.');
+    if (!response.ok || !data?.ok) {
+      const error = new Error(data?.error || 'O serviço está indisponível no momento. Tente novamente em instantes.');
+      error.code = data?.code;
+      throw error;
+    }
     return data;
   } catch (error) {
     if (['TypeError', 'TimeoutError'].includes(error.name)) throw new Error('Não conseguimos obter uma resposta. Verifique sua conexão e tente novamente.');

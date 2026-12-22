@@ -55,16 +55,6 @@ function listPhotos_(pageToken) {
   };
 }
 
-function imageFormat_(bytes) {
-  const prefix = bytes.slice(0, 32).map(byte => byte & 255);
-  const header = String.fromCharCode(...prefix);
-  if (prefix[0] === 255 && prefix[1] === 216 && prefix[2] === 255) return ['image/jpeg', 'jpg'];
-  if (header.startsWith('\x89PNG\r\n\x1a\n')) return ['image/png', 'png'];
-  if (header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP') return ['image/webp', 'webp'];
-  if (header.slice(4, 8) === 'ftyp' && /heic|heix|hevc|hevx/.test(header.slice(8))) return ['image/heic', 'heic'];
-  throw new RequestError('Escolha uma foto no formato JPG, PNG, WebP ou HEIC.');
-}
-
 function limitUploads_() {
   const cache = CacheService.getScriptCache();
   const key = 'photo-uploads-' + Math.floor(Date.now() / 3600000);
@@ -80,22 +70,25 @@ function uploadPhoto_(data) {
   const content = data.content;
   if (typeof content !== 'string' || !content || content.length > 4 * Math.ceil(MAX_PHOTO_BYTES / 3) ||
       content.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) {
-    throw new RequestError('A foto está inválida ou excede 12 MB.');
+    throw new RequestError('A foto está inválida ou ultrapassa o tamanho aceito para análise.');
   }
   const bytes = Utilities.base64Decode(content);
-  if (bytes.length > MAX_PHOTO_BYTES) throw new RequestError('Escolha uma foto de até 12 MB.');
-  const [mimeType, extension] = imageFormat_(bytes);
+  const jpeg = bytes.length >= 4 && [255, 216, 255].every((byte, index) => (bytes[index] & 255) === byte);
+  if (bytes.length > MAX_PHOTO_BYTES || !jpeg) {
+    throw new RequestError('Envie uma foto JPG compatível com a análise de conteúdo.');
+  }
   withLock_(limitUploads_);
+  requireApprovedPhoto_(bytes);
   const uploadToken = photosFetch_('/uploads', {
     method: 'post',
     contentType: 'application/octet-stream',
-    headers: { 'X-Goog-Upload-Protocol': 'raw', 'X-Goog-Upload-Content-Type': mimeType },
+    headers: { 'X-Goog-Upload-Protocol': 'raw', 'X-Goog-Upload-Content-Type': 'image/jpeg' },
     payload: bytes,
   });
   return withLock_(() => {
     const result = photosJson_('/mediaItems:batchCreate', {
       albumId,
-      newMediaItems: [{ simpleMediaItem: { uploadToken, fileName: `casamento.${extension}` } }],
+      newMediaItems: [{ simpleMediaItem: { uploadToken, fileName: 'casamento.jpg' } }],
     }).newMediaItemResults?.[0];
     if (result?.status?.code || !result?.mediaItem?.id) {
       throw new RequestError('O Google Fotos não conseguiu adicionar a foto ao álbum. Tente novamente.');

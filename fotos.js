@@ -16,6 +16,8 @@ let nextPage = '';
 let galleryRequest = 0;
 let pendingFiles = [];
 let uploading = false;
+const MAX_SELECTED_BYTES = 12 * 1024 * 1024;
+const MAX_ANALYZED_BYTES = 12_000_000;
 
 function isAlbumPhoto(photo) {
   return photo?.id && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(photo.baseUrl);
@@ -126,6 +128,43 @@ function encodeFile(file) {
   });
 }
 
+function toJpeg(canvas, quality) {
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+}
+
+async function preparePhoto(file) {
+  if (!file.size || file.size > MAX_SELECTED_BYTES) throw new Error('Escolha uma foto de até 12 MB.');
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  const canvas = element('canvas');
+  try {
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      throw new Error('Não foi possível abrir a foto neste navegador. Converta o arquivo para JPG e tente novamente.');
+    }
+    const ratio = Math.min(1, 4096 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('Não foi possível preparar a foto neste navegador.');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    let jpeg = await toJpeg(canvas, 0.92);
+    if (jpeg?.size > MAX_ANALYZED_BYTES) jpeg = await toJpeg(canvas, 0.7);
+    if (!jpeg?.size || jpeg.size > MAX_ANALYZED_BYTES) {
+      throw new Error('Não foi possível preparar a foto. Escolha um arquivo menor e tente novamente.');
+    }
+    return await encodeFile(jpeg);
+  } finally {
+    URL.revokeObjectURL(url);
+    canvas.width = 1;
+    canvas.height = 1;
+  }
+}
+
 openUpload.addEventListener('click', () => uploadDialog.showModal());
 filesInput.addEventListener('change', () => {
   pendingFiles = [...filesInput.files];
@@ -151,16 +190,20 @@ $('#photo-form').addEventListener('submit', async event => {
   uploadStatus.classList.remove('error');
   const failed = [];
   let sent = 0;
+  let rejected = 0;
   let firstError = '';
   for (const [index, file] of pendingFiles.entries()) {
-    uploadStatus.textContent = `Enviando foto ${index + 1} de ${pendingFiles.length}…`;
+    uploadStatus.textContent = `Verificando e enviando foto ${index + 1} de ${pendingFiles.length}…`;
     try {
-      if (!file.size || file.size > 12 * 1024 * 1024) throw new Error('Escolha uma foto de até 12 MB.');
-      await postGoogle('uploadPhoto', { content: await encodeFile(file), consent: true }, 90000);
+      await postGoogle('uploadPhoto', { content: await preparePhoto(file), consent: true }, 90000);
       sent++;
     } catch (error) {
-      failed.push(file);
-      firstError ||= error.message;
+      if (error.code === 'PHOTO_REJECTED') {
+        rejected++;
+      } else {
+        failed.push(file);
+        firstError ||= error.message;
+      }
     }
   }
   pendingFiles = failed;
@@ -168,10 +211,17 @@ $('#photo-form').addEventListener('submit', async event => {
   filesInput.disabled = false;
   $('#photo-consent').disabled = false;
   uploadSubmit.disabled = false;
-  if (failed.length) {
+  if (rejected || failed.length) {
     uploadStatus.classList.add('error');
-    uploadStatus.textContent = `${sent} de ${sent + failed.length} foto(s) enviada(s). ${firstError}`;
-    uploadSubmit.textContent = 'Tentar novamente';
+    const results = [];
+    if (sent) results.push(sent === 1 ? '1 foto enviada.' : `${sent} fotos enviadas.`);
+    if (rejected) results.push(rejected === 1
+      ? 'Foto reprovada por possível nudez ou conteúdo sexual.'
+      : `${rejected} fotos reprovadas por possível nudez ou conteúdo sexual.`);
+    if (failed.length) results.push(firstError);
+    uploadStatus.textContent = results.join(' ');
+    uploadSubmit.textContent = failed.length ? 'Tentar novamente' : 'Enviar fotos';
+    if (!failed.length) event.target.reset();
   } else {
     event.target.reset();
     uploadStatus.textContent = sent === 1 ? 'Foto enviada!' : `${sent} fotos enviadas!`;

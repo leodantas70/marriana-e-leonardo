@@ -1,8 +1,13 @@
-const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 12000000;
 const MAX_UPLOAD_BODY = 4 * Math.ceil(MAX_PHOTO_BYTES / 3) + 1024;
 const MESSAGE_COLUMNS = ['Envio', 'Recebido em', 'Nome', 'Mensagem', 'Pode exibir no casamento', 'Verificação do envio', 'Pode exibir no site'];
 
-class RequestError extends Error {}
+class RequestError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.code = code;
+  }
+}
 
 function doGet(event) {
   return respond_(() => {
@@ -25,7 +30,11 @@ function doPost(event) {
     if (request?.action === 'uploadPhoto') return uploadPhoto_(request.data);
     if (body.length > 32768) throw new RequestError('Dados acima do limite permitido.');
     if (request?.action === 'rsvp') return saveSubmission_('rsvp', validateRsvp_(request.data));
-    if (request?.action === 'message') return saveSubmission_('message', validateMessage_(request.data));
+    if (request?.action === 'message') {
+      const data = validateMessage_(request.data);
+      requireApprovedMessage_(data);
+      return saveSubmission_('message', data);
+    }
     throw new RequestError('Operação inválida.');
   });
 }
@@ -36,7 +45,9 @@ function respond_(processRequest) {
     result = { ok: true, ...processRequest() };
   } catch (error) {
     if (!(error instanceof RequestError)) console.error('Falha no processamento do site do casamento.');
-    result = { ok: false, error: error instanceof RequestError ? error.message : 'Não foi possível concluir agora. Tente novamente em instantes.' };
+    result = error instanceof RequestError
+      ? { ok: false, error: error.message, code: error.code }
+      : { ok: false, error: 'Não foi possível concluir agora. Tente novamente em instantes.' };
   }
   return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
 }
