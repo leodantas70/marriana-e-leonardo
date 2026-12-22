@@ -122,12 +122,21 @@ test('falhas de verificação e respostas incompletas impedem o envio sem indica
   assert.equal(unknown.calls.length, 1);
 });
 
-test('cota gratuita esgotada impede recados e fotos de serem salvos', () => {
+test('cota diária ou mensal esgotada libera o envio de recados e fotos', () => {
   for (const code of [30, 32]) {
     const app = createScript({ failure: { status: 400, error: { type: 'usage_limit', code } } });
-    assert.match(app.post('message', note).error, /cota gratuita/);
-    assert.match(app.post('uploadPhoto', photo).error, /cota gratuita/);
-    assert.equal(app.writes.length, 0);
-    assert.equal(app.calls.length, 2);
+    assert.deepEqual(app.post('message', note), { ok: true, id: note.id });
+    assert.equal(app.writes[0].data.siteConsent, true);
+    assert.equal(app.post('uploadPhoto', { ...photo, consent: false }).ok, false);
+    assert.deepEqual(app.post('uploadPhoto', photo), { ok: true, id: 'test-photo' });
+    assert.equal(app.calls.length, 4);
   }
+});
+
+test('limite de chamadas por segundo não libera envios sem análise', () => {
+  const app = createScript({ failure: { status: 429, error: { type: 'usage_limit', code: 33 } } });
+  assert.match(app.post('message', note).error, /indisponível/);
+  assert.match(app.post('uploadPhoto', photo).error, /indisponível/);
+  assert.equal(app.writes.length, 0);
+  assert.equal(app.calls.length, 2);
 });

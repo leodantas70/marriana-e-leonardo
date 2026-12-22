@@ -31,7 +31,7 @@ A galeria é pública. Cada pessoa pode selecionar várias fotos na mesma opera�
 
 ### Moderação de conteúdo
 
-O Sightengine analisa o nome e o texto de cada recado em português e verifica os mesmos bytes que seriam enviados ao Google Fotos. Um resultado reprovado ou uma falha de análise impede que o envio seja salvo. O plano Free tem uma cota conjunta de 500 operações por dia e 2.000 por mês. Ao atingir a cota, o serviço recusa novas análises até a renovação. [Moderação de texto](https://sightengine.com/docs/text-moderation-rule-based) · [Detecção de nudez](https://sightengine.com/docs/advanced-nudity-detection-model-2.1) · [Cotas do plano gratuito](https://sightengine.com/faq/if-exceed-a-plan)
+O Sightengine analisa o nome e o texto de cada recado em português e verifica os mesmos bytes que seriam enviados ao Google Fotos. O plano Free tem uma cota conjunta de 500 operações por dia e 2.000 por mês. Quando o Sightengine confirma que a cota diária ou mensal acabou, novos envios continuam sem análise até que haja cota novamente. A moderação é retomada automaticamente. Reprovações e outras falhas da análise impedem que o envio seja salvo. [Moderação de texto](https://sightengine.com/docs/text-moderation-rule-based) · [Detecção de nudez](https://sightengine.com/docs/advanced-nudity-detection-model-2.1) · [Cotas do plano gratuito](https://sightengine.com/faq/if-exceed-a-plan)
 
 ## Desenvolvimento local
 

@@ -1,5 +1,4 @@
 const MODERATION_TEMPORARY = 'A verificação de conteúdo está indisponível no momento. Tente enviar novamente mais tarde.';
-const MODERATION_LIMIT = 'O site atingiu a cota gratuita de verificações. Tente novamente quando a cota for renovada.';
 const PHOTO_LIMITS = { sexual_activity: 0.6, sexual_display: 0.6, erotica: 0.6, very_suggestive: 0.95 };
 
 function requestModeration_(path, fields) {
@@ -22,8 +21,9 @@ function requestModeration_(path, fields) {
     // O corpo da resposta pode incluir o conteúdo enviado.
   }
   if (status === 200 && data?.status === 'success') return data;
-  if (data?.error?.type === 'usage_limit' && [30, 32].includes(data.error.code)) {
-    throw new RequestError(MODERATION_LIMIT);
+  // A cota diária ou mensal esgotada libera o envio sem análise até a renovação.
+  if (status === 400 && data?.status === 'failure' && data.error?.type === 'usage_limit' && [30, 32].includes(data.error.code)) {
+    return null;
   }
   console.error('Falha na moderação Sightengine' + (status ? ' (HTTP ' + status + ')' : '') + '.');
   throw new RequestError(MODERATION_TEMPORARY);
@@ -36,6 +36,7 @@ function requireApprovedMessage_(data) {
     categories: 'profanity',
     lang: 'pt',
   });
+  if (response === null) return;
   const matches = response.profanity?.matches;
   if (!Array.isArray(matches)) throw new RequestError(MODERATION_TEMPORARY);
   if (matches.length) {
@@ -44,10 +45,12 @@ function requireApprovedMessage_(data) {
 }
 
 function requireApprovedPhoto_(bytes) {
-  const { nudity } = requestModeration_('/check.json', {
+  const response = requestModeration_('/check.json', {
     models: 'nudity-2.1',
     media: Utilities.newBlob(bytes, 'image/jpeg', 'casamento.jpg'),
   });
+  if (response === null) return;
+  const { nudity } = response;
   const scores = Object.keys(PHOTO_LIMITS).map(name => nudity?.[name]);
   if (!scores.every(score => Number.isFinite(score) && score >= 0 && score <= 1)) {
     throw new RequestError(MODERATION_TEMPORARY);
