@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="assets/qrcode.js" defer></script>
+  <script src="pix.js" defer></script>
   <script src="presentes.js" defer></script>
 </head>
 <body>
@@ -74,11 +76,15 @@
       <button type="button" id="choose-card" aria-pressed="false">Pagar com cartão</button>
     </div>
     <div id="gift-pix-panel">
-      <h3>Pague por Pix</h3>
-      <p class="gift-payment-help">No C6, você encontra o QR Code e o Pix Copia e Cola para pagar com qualquer banco.</p>
-      <p class="gift-payment-help" id="gift-pix-bank-help"></p>
-      <a class="button" id="gift-pix-bank-link" target="_blank" rel="noopener noreferrer">Abrir Pix no C6</a>
+      <img class="gift-pix-qr" id="gift-pix-qr" width="232" height="232" alt="QR Code Pix com o valor do presente" hidden>
+      <p class="gift-payment-help">Escaneie o QR Code ou copie o código para pagar no aplicativo do seu banco.</p>
+      <label class="field">Pix Copia e Cola
+        <textarea id="gift-pix-code" rows="3" readonly></textarea>
+      </label>
+      <button class="button" id="copy-gift-pix" type="button">Copiar código Pix</button>
       <p class="gift-receiver" id="gift-receiver"></p>
+      <p class="feedback" id="gift-pix-feedback" role="status"></p>
+      <a class="gift-message-link" id="gift-pix-bank-link" target="_blank" rel="noopener noreferrer">Pix de valor livre no C6</a>
     </div>
     <div class="gift-card-panel" id="gift-card-panel" hidden>
       <h3>Pague pelo C6</h3>

@@ -23,9 +23,11 @@ test('cada presente mantém o Pix e abre a cobrança do C6 com o total correspon
     window: {}, URL,
     $: query,
     element: (tag, className, textContent = '') => ({ ...node(), tag, className, textContent }),
+    qrcode: () => ({ addData() {}, make() {}, createDataURL: () => 'data:image/gif;base64,test' }),
   });
   runInContext(readFileSync(new URL('../config.js', import.meta.url), 'utf8'), context);
   context.config = context.window.WEDDING_CONFIG;
+  runInContext(readFileSync(new URL('../pix.js', import.meta.url), 'utf8'), context);
   runInContext(readFileSync(new URL('../presentes.js', import.meta.url), 'utf8'), context);
   const expectedTotals = new Map([
     [50, 5000], [100, 10437], [150, 15706], [200, 20940], [250, 26176],
@@ -40,8 +42,13 @@ test('cada presente mantém o Pix e abre a cobrança do C6 com o total correspon
     const priceText = query('#gift-payment-amount').textContent;
     const amount = Number(priceText.replace(/[^\d,]/g, '').replace(',', '.'));
     assert.ok(expectedTotals.has(amount));
-    assert.equal(query('#gift-pix-bank-link').href, context.config.pixPaymentUrl);
-    assert.ok(query('#gift-pix-bank-help').textContent.includes(priceText.replace(' no Pix', '')));
+    const pixCode = query('#gift-pix-code').value;
+    const pixFields = new Map(context.readPixFields(pixCode));
+    assert.equal(pixFields.get('54'), amount.toFixed(2));
+    assert.equal(pixFields.get('63'), context.pixChecksum(pixCode.slice(0, -4)));
+    const unchangedFields = fields => JSON.stringify(fields.filter(([id]) => id !== '54' && id !== '63'));
+    assert.equal(unchangedFields(context.readPixFields(pixCode)), unchangedFields(context.readPixFields(context.config.pixBaseCode)));
+    assert.equal(query('#copy-gift-pix').disabled, false);
     query('#choose-card').listeners.click();
     const link = context.config.giftCardLinks[amount];
     assert.equal(link.totalCents, expectedTotals.get(amount));
@@ -52,7 +59,22 @@ test('cada presente mantém o Pix e abre a cobrança do C6 com o total correspon
     query('#choose-pix').listeners.click();
     assert.equal(query('#gift-pix-panel').hidden, false);
     assert.equal(query('#gift-payment-amount').textContent, priceText);
+    assert.equal(query('#gift-pix-code').value, pixCode);
   }
   assert.equal(query('#free-gift').href, context.config.pixPaymentUrl);
   assert.equal(query('#gift-pix-bank-link').href, context.config.pixPaymentUrl);
+});
+
+test('a geração do Pix verifica o código do banco e rejeita valores inválidos', () => {
+  const context = createContext({ window: {} });
+  runInContext(readFileSync(new URL('../config.js', import.meta.url), 'utf8'), context);
+  runInContext(readFileSync(new URL('../pix.js', import.meta.url), 'utf8'), context);
+  const base = context.window.WEDDING_CONFIG.pixBaseCode;
+  assert.equal(context.pixChecksum('123456789'), '29B1');
+  assert.equal(context.pixChecksum(base.slice(0, -4)), base.slice(-4));
+  assert.throws(() => context.createGiftPix(base.slice(0, -4) + '0000', 5000));
+  assert.throws(() => context.createGiftPix('000201', 5000));
+  for (const cents of [0, -1, NaN, Infinity, 1.5, 100000000000]) {
+    assert.throws(() => context.createGiftPix(base, cents));
+  }
 });

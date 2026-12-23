@@ -40,6 +40,8 @@ const giftMoney = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 
 const paymentDialog = $('#gift-payment');
 const pixPanel = $('#gift-pix-panel');
 const cardPanel = $('#gift-card-panel');
+const pixCodeInput = $('#gift-pix-code');
+const pixFeedback = $('#gift-pix-feedback');
 let selectedGift;
 
 function renderGifts() {
@@ -111,13 +113,32 @@ function setGiftCard() {
   }
 }
 
+function setGiftPix() {
+  pixCodeInput.value = '';
+  pixFeedback.textContent = '';
+  $('#gift-pix-qr').hidden = true;
+  $('#copy-gift-pix').disabled = true;
+  try {
+    const code = createGiftPix(config.pixBaseCode, selectedGift.value * 100);
+    const qr = qrcode(0, 'M');
+    qr.addData(code);
+    qr.make();
+    pixCodeInput.value = code;
+    $('#gift-pix-qr').src = qr.createDataURL(5, 20);
+    $('#gift-pix-qr').hidden = false;
+    $('#copy-gift-pix').disabled = false;
+  } catch (error) {
+    pixFeedback.textContent = 'Não foi possível gerar o Pix deste presente. Você pode usar o Pix de valor livre no C6.';
+  }
+}
+
 function openGift(gift) {
   selectedGift = gift;
   $('#gift-payment-title').textContent = gift.name;
   chooseGiftMethod('pix');
   setGiftCard();
+  setGiftPix();
   $('#gift-receiver').textContent = `Ao pagar, confira o recebedor ${config.pixHolder} no seu banco.`;
-  $('#gift-pix-bank-help').textContent = `O Pix do C6 tem valor livre. Informe ${giftMoney.format(gift.value)} ao concluir o pagamento no aplicativo do seu banco.`;
   paymentDialog.showModal();
   paymentDialog.scrollTop = 0;
 }
@@ -125,6 +146,16 @@ function openGift(gift) {
 $('#gift-filter').addEventListener('change', renderGifts);
 $('#choose-pix').addEventListener('click', () => chooseGiftMethod('pix'));
 $('#choose-card').addEventListener('click', () => chooseGiftMethod('card'));
+$('#copy-gift-pix').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(pixCodeInput.value);
+    pixFeedback.textContent = 'Código copiado! Cole em Pix Copia e Cola no aplicativo do seu banco.';
+  } catch {
+    pixCodeInput.focus();
+    pixCodeInput.select();
+    pixFeedback.textContent = 'Selecione e copie o código acima para pagar no aplicativo do seu banco.';
+  }
+});
 $('#free-gift').href = config.pixPaymentUrl;
 $('#gift-pix-bank-link').href = config.pixPaymentUrl;
 renderGifts();

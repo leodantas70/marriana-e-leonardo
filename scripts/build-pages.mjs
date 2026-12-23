@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const site = join(root, '_site');
 const pages = ['index.html', 'presentes.html', 'fotos.html', 'recados.html', 'privacidade.html'];
-const assets = ['styles.css', 'config.js', 'app.js', 'convite.js', 'presentes.js', 'fotos.js', 'recados.js', 'apresentacao.js'];
+const assets = ['styles.css', 'config.js', 'app.js', 'convite.js', 'pix.js', 'presentes.js', 'fotos.js', 'recados.js', 'apresentacao.js'];
 const deployment = { static: true, googleApiUrl: process.env.WEDDING_GOOGLE_API_URL || '' };
 
 mkdirSync(site, { recursive: true });

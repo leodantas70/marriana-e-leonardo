@@ -2,6 +2,8 @@
 window.WEDDING_CONFIG = Object.freeze({
   pixHolder: 'Leonardo Rocha Dantas',
   pixPaymentUrl: 'https://cobranca.c6pix.com.br/01MAHDAKX8AP8MG8YDK5DK15W7',
+  // Código público da cobrança Pix do C6. O site preenche o valor de cada presente.
+  pixBaseCode: '00020101021126330014br.gov.bcb.pix0111114471876795204000053039865802BR5921LEONARDO ROCHA DANTAS6009SAO PAULO622905251MAHDAMGPF8CMB2TRRAFC3P6K6304446C',
   // Links reutilizáveis do C6 por valor do presente. totalCents é o total cobrado no cartão.
   giftCardLinks: {
     50: { url: 'https://checkout2.c6pay.com.br/payment-v2/01MAHCEE460AECFNSS2KHR515F', totalCents: 5000 },

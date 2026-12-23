@@ -35,7 +35,7 @@ O Sightengine analisa o nome e o texto de cada recado em português e verifica o
 
 ### Lista de presentes
 
-A lista tem 35 presentes simbólicos de R$ 50 a R$ 2.000. A primeira opção e o pagamento Pix de cada presente abrem o link do C6 configurado em `pixPaymentUrl`, onde ficam o QR Code e o Pix Copia e Cola. Esse Pix tem valor livre. Para um presente selecionado, o site informa quanto preencher no banco. A lista continua disponível para outros convidados e a confirmação financeira deve ser consultada no banco.
+A lista tem 35 presentes simbólicos de R$ 50 a R$ 2.000. O QR Code e o Pix Copia e Cola de cada item recebem o valor do presente. O site usa `pixBaseCode`, o código público da cobrança do C6, preserva os dados do recebedor e atualiza o valor e o CRC16. A primeira opção abre o Pix de valor livre configurado em `pixPaymentUrl`. A confirmação financeira deve ser consultada no banco.
 
 O cartão usa os links reutilizáveis do C6 fornecidos pelos noivos, cadastrados em `giftCardLinks` por valor do presente. Cada entrada contém `url` e `totalCents`, o total efetivamente cobrado no cartão. Esse total aparece na lista e antes de abrir o pagamento. Os presentes do mesmo valor compartilham o link correspondente. Uma data `expiresAt` pode ser configurada quando houver vencimento informado pelo banco.
 

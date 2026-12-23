@@ -652,14 +652,15 @@ nav a[aria-current="page"] {
 }
 .gift-payment-methods button[aria-pressed=true] { color: var(--white); background: var(--wine); border-color: var(--wine); }
 .gift-payment-help { font-size: .875rem; color: var(--muted); margin-bottom: 20px; }
-#gift-pix-bank-link, #gift-card-checkout { width: 100%; }
+#copy-gift-pix, #gift-card-checkout { width: 100%; }
+.gift-pix-qr { display: block; width: 232px; height: 232px; max-width: 100%; margin: 0 auto 16px; object-fit: contain; image-rendering: pixelated; }
+.gift-payment-dialog .field textarea { min-height: 78px; font-size: .75rem; line-height: 1.55; overflow-wrap: anywhere; }
 .gift-receiver { font-size: .8125rem; color: var(--muted); margin: 14px 0 0; }
 .gift-card-panel { padding: 22px; background: var(--paper); border: 1px solid var(--line); }
 .gift-card-panel h3 { margin-bottom: 12px; }
 .gift-card-panel p { margin-bottom: 18px; font-size: .875rem; color: var(--muted); }
 .gift-card-panel p:last-child { margin-bottom: 0; }
 .gift-message-link { display: block; margin-top: 24px; text-align: center; color: var(--wine); font-size: .8125rem; text-underline-offset: 4px; }
-#gift-pix-bank-help { margin-top: 10px; text-align: left; }
 
 @media (max-width: 900px) {
   .gift-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
