@@ -17,8 +17,6 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
-  <script src="assets/qrcode.js" defer></script>
-  <script src="pix.js" defer></script>
   <script src="presentes.js" defer></script>
 </head>
 <body>
@@ -48,7 +46,7 @@
           <h2>Não quer escolher um presente?</h2>
           <p>Deixe um Pix como presente, com o valor que desejar.</p>
         </div>
-        <button class="button" id="free-gift">Presentear por Pix</button>
+        <a class="button" id="free-gift" href="https://cobranca.c6pix.com.br/01MAHDAKX8AP8MG8YDK5DK15W7" target="_blank" rel="noopener noreferrer">Presentear por Pix</a>
       </article>
       <div class="gift-list-toolbar">
         <p id="gift-count" role="status"></p>
@@ -57,8 +55,8 @@
             <option value="all">Todos os valores</option>
             <option value="100">Até R$ 100</option>
             <option value="300">De R$ 150 a R$ 300</option>
-            <option value="700">De R$ 350 a R$ 700</option>
-            <option value="2000">De R$ 800 a R$ 2.000</option>
+            <option value="500">R$ 500</option>
+            <option value="2000">De R$ 1.000 a R$ 2.000</option>
           </select>
         </label>
       </div>
@@ -71,23 +69,15 @@
     <p class="eyebrow">UM CARINHO PARA M & L</p>
     <h2 id="gift-payment-title"></h2>
     <p class="gift-payment-amount" id="gift-payment-amount"></p>
-    <form id="gift-value-form" hidden>
-      <label class="field">Valor do seu presente em reais
-        <input id="gift-value" type="number" min="1" max="999999999.99" step="0.01" inputmode="decimal" value="50" required>
-      </label>
-      <button class="button" type="submit">Gerar Pix</button>
-    </form>
     <div class="gift-payment-methods" id="gift-methods" aria-label="Forma de pagamento" role="group">
       <button type="button" id="choose-pix" aria-pressed="true">Pagar com Pix</button>
       <button type="button" id="choose-card" aria-pressed="false">Pagar com cartão</button>
     </div>
     <div id="gift-pix-panel">
-      <img class="gift-pix-qr" id="gift-pix-qr" width="232" height="232" alt="QR Code Pix do presente selecionado" hidden>
-      <p class="gift-payment-help">Escaneie o QR Code ou copie o código para pagar no aplicativo do seu banco.</p>
-      <label class="field">Pix Copia e Cola
-        <textarea id="gift-pix-code" rows="3" readonly></textarea>
-      </label>
-      <button class="button" id="copy-gift-pix" type="button">Copiar código Pix</button>
+      <h3>Pague por Pix</h3>
+      <p class="gift-payment-help">No C6, você encontra o QR Code e o Pix Copia e Cola para pagar com qualquer banco.</p>
+      <p class="gift-payment-help" id="gift-pix-bank-help"></p>
+      <a class="button" id="gift-pix-bank-link" target="_blank" rel="noopener noreferrer">Abrir Pix no C6</a>
       <p class="gift-receiver" id="gift-receiver"></p>
     </div>
     <div class="gift-card-panel" id="gift-card-panel" hidden>
@@ -95,10 +85,9 @@
       <p id="gift-card-help"></p>
       <a class="button" id="gift-card-checkout" target="_blank" rel="noopener noreferrer" hidden>Abrir pagamento no C6</a>
     </div>
-    <p class="feedback" id="gift-payment-feedback" role="status"></p>
     <a class="gift-message-link" href="recados.html">Deixe também um recado para os noivos</a>
   </dialog>
   <footer><a class="brand" href="index.html" aria-label="Voltar ao início">M<span>&</span>L</a><a class="footer-link" href="privacidade.html">Privacidade</a></footer>
-  <noscript><p class="noscript">Ative o JavaScript para escolher um presente e gerar o Pix.</p></noscript>
+  <noscript><p class="noscript">Ative o JavaScript para navegar pelos presentes e escolher Pix ou cartão.</p></noscript>
 </body>
 </html>
