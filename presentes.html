@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#622e3c">
-  <meta name="description" content="Presenteie Marianna e Leonardo por Pix e deixe uma mensagem para os noivos.">
+  <meta name="description" content="Escolha um presente simbólico para Marianna e Leonardo, de R$ 50 a R$ 2.000, ou envie um Pix com o valor que desejar.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Lista de presentes | Marianna & Leonardo">
-  <meta property="og:description" content="Presenteie Marianna e Leonardo por Pix e deixe uma mensagem para os noivos.">
+  <meta property="og:description" content="Presentes simbólicos para fazer parte do nosso novo capítulo.">
   <meta property="og:locale" content="pt_BR">
   <title>Lista de presentes | Marianna & Leonardo</title>
   <link rel="icon" href="assets/monogram.svg" type="image/svg+xml">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="assets/qrcode.js" defer></script>
+  <script src="pix.js" defer></script>
   <script src="presentes.js" defer></script>
 </head>
 <body>
@@ -33,12 +35,70 @@
     <a class="button button-small" href="index.html#confirmar-presenca">Confirmar presença</a>
   </header>
   <main id="principal">
-    <section class="gifts section-pad" aria-labelledby="gifts-title">
-      <div class="gift-copy"><p class="eyebrow">PEQUENOS GESTOS, MUITO AMOR</p><h1 class="page-title" id="gifts-title">Um carinho para<br>o nosso novo capítulo.</h1><p>Sua presença é o nosso maior presente. Mas, se quiser nos presentear, preparamos uma forma simples de fazer parte dos nossos sonhos.</p><p>Em vez de uma lista tradicional, escolhemos receber esse carinho por Pix, com o valor que fizer sentido para você.</p><div class="gift-signature">Com amor, M & L</div></div>
-      <div class="gift-card"><span class="gift-symbol" aria-hidden="true">♡</span><p class="eyebrow">PRESENTE PARA OS NOIVOS</p><h3>Um gesto de carinho</h3><div id="pix-details"><p class="pix-unavailable">Os dados para presentear serão disponibilizados em breve.</p></div><p class="feedback" id="pix-feedback" role="status"></p><div class="message-invitation"><p>Ao enviar o presente, deixe uma mensagem para os noivos <a class="inline-link" href="recados.html">na página de recados</a>.</p><span>Vamos guardar cada palavra com carinho.</span></div></div>
+    <section class="gift-list-page" aria-labelledby="gifts-title">
+      <div class="gift-list-intro">
+        <p class="eyebrow">PEQUENOS GESTOS, MUITO AMOR</p>
+        <h1 class="page-title" id="gifts-title">Um presente para<br>o nosso novo capítulo.</h1>
+        <p>Sua presença é o nosso maior presente. Se quiser nos presentear, escolha um carinho para a vida que vamos construir juntos.</p>
+        <p class="gift-list-note">Os presentes são simbólicos e os valores são recebidos pelos noivos.</p>
+      </div>
+      <article class="gift-free-card">
+        <span class="gift-free-seal" aria-hidden="true">M<span>&</span>L</span>
+        <div>
+          <h2>Não quer escolher um presente?</h2>
+          <p>Deixe um Pix como presente, com o valor que desejar.</p>
+        </div>
+        <button class="button" id="free-gift">Presentear por Pix</button>
+      </article>
+      <div class="gift-list-toolbar">
+        <p id="gift-count" role="status"></p>
+        <label>Filtrar por valor
+          <select id="gift-filter">
+            <option value="all">Todos os valores</option>
+            <option value="100">Até R$ 100</option>
+            <option value="300">De R$ 150 a R$ 300</option>
+            <option value="700">De R$ 350 a R$ 700</option>
+            <option value="2000">De R$ 800 a R$ 2.000</option>
+          </select>
+        </label>
+      </div>
+      <div class="gift-list-grid" id="gift-list"></div>
+      <p class="gift-list-end">Cada gesto faz parte da nossa história. Obrigado por tanto carinho.</p>
     </section>
   </main>
+  <dialog class="gift-payment-dialog" id="gift-payment" aria-labelledby="gift-payment-title">
+    <button class="close-dialog" type="button" data-close-dialog aria-label="Fechar opções de pagamento">×</button>
+    <p class="eyebrow">UM CARINHO PARA M & L</p>
+    <h2 id="gift-payment-title"></h2>
+    <p class="gift-payment-amount" id="gift-payment-amount"></p>
+    <form id="gift-value-form" hidden>
+      <label class="field">Valor do seu presente em reais
+        <input id="gift-value" type="number" min="1" max="999999999.99" step="0.01" inputmode="decimal" value="50" required>
+      </label>
+      <button class="button" type="submit">Gerar Pix</button>
+    </form>
+    <div class="gift-payment-methods" id="gift-methods" aria-label="Forma de pagamento" role="group">
+      <button type="button" id="choose-pix" aria-pressed="true">Pagar com Pix</button>
+      <button type="button" id="choose-card" aria-pressed="false">Pagar com cartão</button>
+    </div>
+    <div id="gift-pix-panel">
+      <img class="gift-pix-qr" id="gift-pix-qr" width="232" height="232" alt="QR Code Pix do presente selecionado" hidden>
+      <p class="gift-payment-help">Escaneie o QR Code ou copie o código para pagar no aplicativo do seu banco.</p>
+      <label class="field">Pix Copia e Cola
+        <textarea id="gift-pix-code" rows="3" readonly></textarea>
+      </label>
+      <button class="button" id="copy-gift-pix" type="button">Copiar código Pix</button>
+      <p class="gift-receiver" id="gift-receiver"></p>
+    </div>
+    <div class="gift-card-panel" id="gift-card-panel" hidden>
+      <h3>Pague pelo C6</h3>
+      <p id="gift-card-help"></p>
+      <a class="button" id="gift-card-checkout" target="_blank" rel="noopener noreferrer" hidden>Abrir pagamento no C6</a>
+    </div>
+    <p class="feedback" id="gift-payment-feedback" role="status"></p>
+    <a class="gift-message-link" href="recados.html">Deixe também um recado para os noivos</a>
+  </dialog>
   <footer><a class="brand" href="index.html" aria-label="Voltar ao início">M<span>&</span>L</a><a class="footer-link" href="privacidade.html">Privacidade</a></footer>
-  <noscript><p class="noscript">Ative o JavaScript para copiar a chave Pix.</p></noscript>
+  <noscript><p class="noscript">Ative o JavaScript para escolher um presente e gerar o Pix.</p></noscript>
 </body>
 </html>

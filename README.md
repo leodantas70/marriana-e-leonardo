@@ -33,6 +33,14 @@ A galeria é pública. Cada pessoa pode selecionar várias fotos na mesma opera�
 
 O Sightengine analisa o nome e o texto de cada recado em português e verifica os mesmos bytes que seriam enviados ao Google Fotos. O plano Free tem uma cota conjunta de 500 operações por dia e 2.000 por mês. Quando o Sightengine confirma que a cota diária ou mensal acabou, novos envios continuam sem análise até que haja cota novamente. A moderação é retomada automaticamente. Reprovações e outras falhas da análise impedem que o envio seja salvo. [Moderação de texto](https://sightengine.com/docs/text-moderation-rule-based) · [Detecção de nudez](https://sightengine.com/docs/advanced-nudity-detection-model-2.1) · [Cotas do plano gratuito](https://sightengine.com/faq/if-exceed-a-plan)
 
+### Lista de presentes
+
+A lista tem 35 presentes simbólicos de R$ 50 a R$ 2.000 e uma opção inicial de Pix com valor livre. O QR Code e o Pix Copia e Cola usam a chave, o recebedor e a cidade de `config.js`, com o valor do presente escolhido. O pagamento é concluído no banco do convidado. A lista continua disponível para outros convidados e a confirmação financeira deve ser consultada no banco.
+
+O cartão usa links públicos do C6 cadastrados em `giftCardLinks`, por ID do presente de `presentes.js`. Cada entrada deve conter `url` e `expiresAt` em formato ISO. Um link vencido fica indisponível. O C6 informa validade de sete dias e uso único por cobrança, então os links precisam ser renovados após uso ou vencimento. [Link de pagamento C6](https://www.c6bank.com.br/link-de-pagamento/)
+
+As imagens ilustrativas são de Jeremy Yap, Linh Le, Parth Savani, Annie Spratt e Pranav Kumar Jain, disponibilizadas sob a licença Unsplash. [Café](https://unsplash.com/photos/8gyHCIFpP0c) · [Vaso](https://unsplash.com/photos/a0rE64YJDA4) · [Sala](https://unsplash.com/photos/oGJLFNnD_Ek) · [Cozinha](https://unsplash.com/photos/W_e5mfPNisA) · [Quarto](https://unsplash.com/photos/pHcLOc_RzQ0)
+
 ## Desenvolvimento local
 
 Com Node.js 24 ou superior, execute `npm start` e abra [localhost:3000](http://localhost:3000). Em desenvolvimento, os formulários gravam em SQLite quando a URL do Google estiver vazia. Para verificar a moderação e as integrações do Google localmente, preencha `googleApiUrl` em [config.js](config.js) com uma implantação de teste.

@@ -17,6 +17,11 @@ const staticFiles = new Map([
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/convite.js', ['convite.js', 'text/javascript; charset=utf-8']],
   ['/presentes.js', ['presentes.js', 'text/javascript; charset=utf-8']],
+  ['/pix.js', ['pix.js', 'text/javascript; charset=utf-8']],
+  ['/assets/qrcode.js', ['assets/qrcode.js', 'text/javascript; charset=utf-8']],
+  ...['cafe', 'flores', 'sala', 'cozinha', 'quarto'].map(name => [
+    `/assets/presentes/${name}.jpg`, [`assets/presentes/${name}.jpg`, 'image/jpeg'],
+  ]),
   ['/fotos.js', ['fotos.js', 'text/javascript; charset=utf-8']],
   ['/recados.js', ['recados.js', 'text/javascript; charset=utf-8']],
   ['/apresentacao.js', ['apresentacao.js', 'text/javascript; charset=utf-8']],
