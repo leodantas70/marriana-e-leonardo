@@ -19,6 +19,8 @@ O navegador chama um aplicativo da Web do Google Apps Script. A planilha, a auto
 
 As abas recebem um identificador por envio. Tentativas repetidas com os mesmos dados e o mesmo identificador retornam o registro existente. O aplicativo da Web aceita novos registros, lista fotos do álbum e retorna nome e texto dos recados autorizados para o site. O compartilhamento da planilha deve ficar restrito aos noivos.
 
+Na aba `Convidados`, a coluna `Responsável` identifica o primeiro adulto da confirmação em todas as linhas do grupo. O formulário solicita o nome de cada adulto e o telefone do responsável. Para atualizar os cadastros anteriores, execute `atualizarResponsaveis` no editor do Apps Script após implantar a versão atual. A função substitui a coluna `E-mail` por `Responsável` e preenche os nomes usando os identificadores das confirmações.
+
 ### Carrossel de recados
 
 Os recados aprovados ficam na aba `Mensagens`. O carrossel mostra somente as linhas com `Sim` em **Pode exibir no site**. Essa coluna é criada no primeiro envio com a API atualizada. Para retirar um cartão do ar, troque o valor dessa coluna para `Não`. A autorização **Pode exibir no casamento** é independente.

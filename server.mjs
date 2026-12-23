@@ -39,6 +39,7 @@ export function createWeddingServer({ dbPath = process.env.DATA_FILE || join(roo
       id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('rsvp', 'message')),
       payload TEXT NOT NULL, created_at TEXT NOT NULL
     );`);
+  db.exec("UPDATE submissions SET payload = json_remove(payload, '$.adults[0].email') WHERE kind = 'rsvp' AND json_type(payload, '$.adults[0].email') IS NOT NULL");
   const lookup = db.prepare('SELECT kind, payload FROM submissions WHERE id = ?');
   const insert = db.prepare('INSERT INTO submissions (id, kind, payload, created_at) VALUES (?, ?, ?, ?)');
   const publicMessages = db.prepare(`
@@ -106,7 +107,8 @@ export function createWeddingServer({ dbPath = process.env.DATA_FILE || join(roo
       const payload = JSON.stringify(data);
       const previous = lookup.get(data.id);
       if (previous) {
-        if (previous.kind !== kind || previous.payload !== payload) throw new HttpError(409, 'Este envio já foi registrado com outros dados. Recarregue a página antes de enviar novamente.');
+        const previousPayload = previous.kind === 'rsvp' ? JSON.stringify(validateRsvp(JSON.parse(previous.payload))) : previous.payload;
+        if (previous.kind !== kind || previousPayload !== payload) throw new HttpError(409, 'Este envio já foi registrado com outros dados. Recarregue a página antes de enviar novamente.');
         return json(res, 200, { ok: true, id: data.id });
       }
       insert.run(data.id, kind, payload, new Date().toISOString());

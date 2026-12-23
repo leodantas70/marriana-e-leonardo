@@ -1,5 +1,6 @@
 const MAX_PHOTO_BYTES = 12000000;
 const MAX_UPLOAD_BODY = 4 * Math.ceil(MAX_PHOTO_BYTES / 3) + 1024;
+const GUEST_COLUMNS = ['Confirmação', 'Recebido em', 'Grupo', 'Nome', 'Responsável', 'Telefone', 'Quantidade', 'Verificação do envio'];
 const MESSAGE_COLUMNS = ['Envio', 'Recebido em', 'Nome', 'Mensagem', 'Pode exibir no casamento', 'Verificação do envio', 'Pode exibir no site'];
 
 class RequestError extends Error {
@@ -90,13 +91,11 @@ function validateRsvp_(data) {
     adults: adults.map((adult, index) => {
       const name = validatedText_(adult?.name, 'Nome', 120);
       if (index) return { name };
-      const email = validatedText_(adult.email, 'E-mail', 254);
       const phone = validatedText_(adult.phone, 'Telefone', 30);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new RequestError('Informe um e-mail válido para o primeiro adulto.');
       if (!/^\+?[\d\s().-]+$/.test(phone) || !/^\d{8,15}$/.test(phone.replace(/\D/g, ''))) {
         throw new RequestError('Informe um telefone válido com DDD para o primeiro adulto.');
       }
-      return { name, email, phone };
+      return { name, phone };
     }),
     olderChildren: olderChildren.map(name => validatedText_(name, 'Nome da criança', 120)),
     youngerChildren,
@@ -134,15 +133,64 @@ function spreadsheetText_(value) {
 }
 
 function guestRows_(data, received, digest) {
-  const row = (group, name, email, phone, count) => [
-    data.id, received, group, spreadsheetText_(name), spreadsheetText_(email), spreadsheetText_(phone), count, digest,
+  const responsible = data.adults[0].name;
+  const row = (group, name, phone, count) => [
+    data.id, received, group, spreadsheetText_(name), spreadsheetText_(responsible), spreadsheetText_(phone), count, digest,
   ];
   const rows = [
-    ...data.adults.map(adult => row('Adulto', adult.name, adult.email, adult.phone, 1)),
-    ...data.olderChildren.map(name => row('Criança com 9 anos ou mais', name, '', '', 1)),
+    ...data.adults.map(adult => row('Adulto', adult.name, adult.phone, 1)),
+    ...data.olderChildren.map(name => row('Criança com 9 anos ou mais', name, '', 1)),
   ];
-  if (data.youngerChildren) rows.push(row('Criança menor de 9 anos', '', '', '', data.youngerChildren));
+  if (data.youngerChildren) rows.push(row('Criança menor de 9 anos', '', '', data.youngerChildren));
   return rows;
+}
+
+function migrateGuestSheet_(sheet) {
+  const [columns] = sheet.getRange(1, 1, 1, GUEST_COLUMNS.length).getValues();
+  if (GUEST_COLUMNS.every((name, index) => name === columns[index])) return;
+  const oldColumns = GUEST_COLUMNS.map((name, index) => index === 4 ? 'E-mail' : name);
+  if (!oldColumns.every((name, index) => name === columns[index])) {
+    throw new RequestError('A aba de convidados precisa ser configurada pelos noivos.');
+  }
+  const count = sheet.getLastRow() - 1;
+  if (count > 0) {
+    const rows = sheet.getRange(2, 1, count, GUEST_COLUMNS.length).getValues();
+    const responsible = new Map();
+    for (const row of rows) {
+      if (row[2] === 'Adulto' && row[3] && (!responsible.has(row[0]) || row[5])) {
+        responsible.set(row[0], row[3]);
+      }
+    }
+    if (rows.some(row => row[0] && !responsible.has(row[0]))) {
+      throw new RequestError('Há uma confirmação sem adulto responsável na planilha. Confira a aba Convidados.');
+    }
+    sheet.getRange(2, 5, count, 1).setValues(rows.map(row => [spreadsheetText_(responsible.get(row[0]))]));
+    SpreadsheetApp.flush();
+  }
+  // O cabeçalho só muda após os dados. A atualização pode ser repetida após uma interrupção.
+  sheet.getRange(1, 5).setValue(GUEST_COLUMNS[4]);
+  SpreadsheetApp.flush();
+}
+
+// Execute no editor para atualizar também as confirmações anteriores.
+function atualizarResponsaveis() {
+  return withLock_(() => {
+    const spreadsheet = SpreadsheetApp.openById(settings_().getProperty('SPREADSHEET_ID'));
+    const sheet = spreadsheet.getSheetByName('Convidados');
+    if (!sheet || !sheet.getLastRow()) return;
+    migrateGuestSheet_(sheet);
+    console.log('Responsáveis configurados em ' + (sheet.getLastRow() - 1) + ' linhas de convidados.');
+  });
+}
+
+function sameGuestSubmission_(sheet, data) {
+  const previous = sheet.getRange(2, 1, sheet.getLastRow() - 1, GUEST_COLUMNS.length).getValues()
+    .filter(row => row[0] === data.id)
+    .map(row => [row[2], row[3], row[4], String(row[5] || ''), row[6]]);
+  const expected = guestRows_(data, '', '').map(row => [
+    row[2], row[3] ? row[3].slice(1) : '', row[4].slice(1), row[5] ? row[5].slice(1) : '', row[6],
+  ]);
+  return JSON.stringify(previous) === JSON.stringify(expected);
 }
 
 function saveSubmission_(kind, data) {
@@ -150,9 +198,7 @@ function saveSubmission_(kind, data) {
   if (!spreadsheetId) throw new RequestError('O recebimento de respostas será disponibilizado em breve.');
   const rsvp = kind === 'rsvp';
   const title = rsvp ? 'Convidados' : 'Mensagens';
-  const columns = rsvp
-    ? ['Confirmação', 'Recebido em', 'Grupo', 'Nome', 'E-mail', 'Telefone', 'Quantidade', 'Verificação do envio']
-    : MESSAGE_COLUMNS;
+  const columns = rsvp ? GUEST_COLUMNS : MESSAGE_COLUMNS;
   const digestColumn = rsvp ? columns.length : 6;
   const digest = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(data), Utilities.Charset.UTF_8));
   return withLock_(() => {
@@ -168,6 +214,7 @@ function saveSubmission_(kind, data) {
       sheet.setFrozenRows(1);
       sheet.hideColumns(digestColumn);
     } else {
+      if (rsvp) migrateGuestSheet_(sheet);
       const [currentColumns] = header.getValues();
       if (columns.slice(0, digestColumn).some((name, index) => name !== currentColumns[index])) {
         throw new RequestError('A aba de respostas precisa ser configurada pelos noivos.');
@@ -184,7 +231,7 @@ function saveSubmission_(kind, data) {
     if (lastRow > 1) {
       const match = sheet.getRange(2, 1, lastRow - 1, 1).createTextFinder(data.id).matchEntireCell(true).findNext();
       if (match) {
-        if (sheet.getRange(match.getRow(), digestColumn).getValue() !== digest) {
+        if (sheet.getRange(match.getRow(), digestColumn).getValue() !== digest && !(rsvp && sameGuestSubmission_(sheet, data))) {
           throw new RequestError('Este envio já foi registrado com outros dados. Recarregue a página antes de enviar novamente.');
         }
         return { id: data.id };

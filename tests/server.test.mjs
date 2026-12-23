@@ -19,7 +19,7 @@ async function start(options = {}) {
     close: () => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
   };
 }
-const rsvp = () => ({ id: randomUUID(), adults: [{ name: 'Convidado Teste', email: 'convidado@example.com', phone: '(38) 99999-0000' }, { name: 'Outra Pessoa' }], olderChildren: ['Criança Teste'], youngerChildren: 2 });
+const rsvp = () => ({ id: randomUUID(), adults: [{ name: 'Convidado Teste', phone: '(38) 99999-0000' }, { name: 'Outra Pessoa' }], olderChildren: ['Criança Teste'], youngerChildren: 2 });
 const message = (displayConsent = false) => ({ id: randomUUID(), name: 'Pessoa Teste', message: 'Muitas felicidades aos noivos!', displayConsent });
 
 test('o carrossel lista apenas nome e mensagem dos recados autorizados para o site', async () => {
@@ -76,10 +76,9 @@ test('rejeita dados inválidos em cada adulto, crianças sem nome e quantidades 
   try {
     for (const bad of [
       { ...rsvp(), adults: [] },
-      { ...rsvp(), adults: [{ name: 'Pessoa', email: 'inválido', phone: '38999990000' }] },
-      { ...rsvp(), adults: [{ name: '   ', email: 'a@example.com', phone: '38999990000' }] },
-      { ...rsvp(), adults: [{ name: 'Pessoa', email: 'a@example.com', phone: '123' }] },
-      { ...rsvp(), adults: [{ name: 'Pessoa', email: 'a@example.com', phone: 'abcdefgh12345678' }] },
+      { ...rsvp(), adults: [{ name: '   ', phone: '38999990000' }] },
+      { ...rsvp(), adults: [{ name: 'Pessoa', phone: '123' }] },
+      { ...rsvp(), adults: [{ name: 'Pessoa', phone: 'abcdefgh12345678' }] },
       { ...rsvp(), olderChildren: ['   '] },
       { ...rsvp(), youngerChildren: -1 },
       { ...rsvp(), youngerChildren: 1.5 },
@@ -89,9 +88,7 @@ test('rejeita dados inválidos em cada adulto, crianças sem nome e quantidades 
     const data = rsvp();
     data.adults[1].name = '';
     assert.equal((await app.post('/api/rsvp', data)).status, 400, 'segundo adulto ainda exige nome');
-    const missingEmail = rsvp();
-    delete missingEmail.adults[0].email;
-    assert.equal((await app.post('/api/rsvp', missingEmail)).status, 400, 'primeiro adulto ainda exige e-mail');
+    assert.equal((await app.post('/api/rsvp', rsvp())).status, 201, 'a confirmação dispensa e-mail');
     const missingPhone = rsvp();
     delete missingPhone.adults[0].phone;
     assert.equal((await app.post('/api/rsvp', missingPhone)).status, 400, 'primeiro adulto ainda exige telefone');
@@ -99,6 +96,30 @@ test('rejeita dados inválidos em cada adulto, crianças sem nome e quantidades 
     threeAdults.adults.push({ name: 'Terceira Pessoa' });
     assert.equal((await app.post('/api/rsvp', threeAdults)).status, 201, 'demais adultos precisam apenas do nome');
   } finally { await app.close(); }
+});
+
+test('envios antigos com e-mail continuam idempotentes e o e-mail é removido do armazenamento local', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'casamento-legacy-test-'));
+  const dbPath = join(directory, 'test.sqlite');
+  let app = await start({ dbPath });
+  const data = rsvp();
+  await app.close();
+  const db = new DatabaseSync(dbPath);
+  const oldData = { ...data, adults: [{ ...data.adults[0], email: 'antigo@example.com' }, data.adults[1]] };
+  db.prepare('INSERT INTO submissions (id, kind, payload, created_at) VALUES (?, ?, ?, ?)')
+    .run(data.id, 'rsvp', JSON.stringify(oldData), new Date().toISOString());
+  db.close();
+  app = await start({ dbPath });
+  try {
+    assert.equal((await app.post('/api/rsvp', oldData)).status, 200);
+    assert.equal((await app.post('/api/rsvp', data)).status, 200);
+    assert.equal((await app.post('/api/rsvp', { ...data, youngerChildren: 3 })).status, 409);
+    const stored = new DatabaseSync(dbPath, { readOnly: true });
+    const rows = stored.prepare('SELECT payload FROM submissions').all();
+    stored.close();
+    assert.equal(rows.length, 1);
+    assert.equal(JSON.parse(rows[0].payload).adults[0].email, undefined);
+  } finally { await app.close(); rmSync(directory, { recursive: true, force: true }); }
 });
 
 test('mensagem exige nome, conteúdo e consentimento booleano explícito', async () => {

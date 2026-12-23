@@ -84,7 +84,7 @@ function field(labelText, name, type, value = '', autocomplete = '') {
   input.type = type;
   input.required = true;
   input.value = value;
-  input.maxLength = type === 'email' ? 254 : type === 'tel' ? 30 : 120;
+  input.maxLength = type === 'tel' ? 30 : 120;
   input.dataset.field = name.split('-')[0];
   if (autocomplete) input.autocomplete = autocomplete;
   if (type === 'tel') input.inputMode = 'tel';
@@ -100,13 +100,10 @@ function renderGuestFields() {
   for (let i = 0; i < count.adults; i++) {
     const draft = adultDrafts[i] || {};
     const fieldset = element('fieldset', 'guest-fieldset adult-fields');
-    fieldset.append(element('legend', '', `Adulto ${i + 1}${i === 0 ? ' · você' : ''}`));
+    fieldset.append(element('legend', '', `Adulto ${i + 1}${i === 0 ? ' · responsável' : ''}`));
     fieldset.append(field('Nome completo', `name-${i}`, 'text', draft.name, `section-adult${i} name`));
     if (i === 0) {
-      const pair = element('div', 'field-pair');
-      pair.append(field('E-mail', `email-${i}`, 'email', draft.email, `section-adult${i} email`));
-      pair.append(field('Telefone com DDD', `phone-${i}`, 'tel', draft.phone, `section-adult${i} tel`));
-      fieldset.append(pair);
+      fieldset.append(field('Telefone com DDD', `phone-${i}`, 'tel', draft.phone, `section-adult${i} tel`));
     }
     container.append(fieldset);
   }
@@ -124,7 +121,7 @@ function getRsvp() {
   return {
     id: rsvpId,
     adults: adultDrafts.slice(0, count.adults).map((adult, index) => index === 0
-      ? { name: adult.name.trim(), email: adult.email.trim(), phone: adult.phone.trim() }
+      ? { name: adult.name.trim(), phone: adult.phone.trim() }
       : { name: adult.name.trim() }),
     olderChildren: childDrafts.slice(0, count.older).map(name => name.trim()),
     youngerChildren: count.younger,
@@ -142,10 +139,10 @@ function renderReview() {
   const data = getRsvp();
   const review = $('#rsvp-review');
   review.replaceChildren(element('p', 'review-total', summary(data)));
-  data.adults.forEach(adult => {
+  data.adults.forEach((adult, index) => {
     const card = element('div', 'review-card');
     card.append(element('strong', '', adult.name));
-    if (adult.email) card.append(element('p', '', adult.email));
+    if (index === 0) card.append(element('p', '', 'Responsável pela confirmação'));
     if (adult.phone) card.append(element('p', '', adult.phone));
     review.append(card);
   });
