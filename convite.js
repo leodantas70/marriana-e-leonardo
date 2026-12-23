@@ -8,6 +8,38 @@ const messageId = crypto.randomUUID();
 const adultDrafts = [];
 const childDrafts = [];
 
+function weddingCalendarLink(googleUrl, calendarUrl, device) {
+  const ios = /iPhone|iPad|iPod/i.test(device.userAgent)
+    || (device.platform === 'MacIntel' && device.maxTouchPoints > 1);
+  if (ios) {
+    return calendarUrl.replace(/^https?:/, 'webcal:');
+  }
+  if (/Android/i.test(device.userAgent)) {
+    const event = new URL(googleUrl).searchParams;
+    // Compatible calendar apps can handle this intent; Chrome otherwise opens the fallback.
+    return 'intent://com.android.calendar/events#Intent;scheme=content;'
+      + 'action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;'
+      + `S.title=${encodeURIComponent(event.get('text'))};`
+      + `S.eventLocation=${encodeURIComponent(event.get('location'))};`
+      + `S.description=${encodeURIComponent(event.get('details'))};`
+      + `l.beginTime=${Date.UTC(2027, 4, 29, 15)};`
+      + `S.browser_fallback_url=${encodeURIComponent(googleUrl)};end`;
+  }
+  return googleUrl;
+}
+
+const calendarLink = $('#save-calendar');
+const googleCalendarUrl = calendarLink.href;
+calendarLink.href = weddingCalendarLink(googleCalendarUrl, new URL('casamento.ics', location.href).href, navigator);
+if (calendarLink.href !== googleCalendarUrl) {
+  calendarLink.removeAttribute('target');
+  const fallback = element('a', 'text-link', 'Usar Google Agenda');
+  fallback.href = googleCalendarUrl;
+  fallback.target = '_blank';
+  fallback.rel = 'noopener noreferrer';
+  calendarLink.after(element('br'), fallback);
+}
+
 const invitationEntry = $('#invitation-entry');
 const envelopeCover = $('.envelope-cover', invitationEntry);
 
