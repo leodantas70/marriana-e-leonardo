@@ -11,6 +11,8 @@ const viewerError = $('#photo-viewer-error');
 const filesInput = $('#photo-files');
 const uploadStatus = $('#upload-status');
 const uploadSubmit = $('#upload-submit');
+const uploadContent = $('#photo-upload-content');
+const uploadSuccess = $('#photo-upload-success');
 const displayedPhotos = new Set();
 let nextPage = '';
 let galleryRequest = 0;
@@ -165,7 +167,15 @@ async function preparePhoto(file) {
   }
 }
 
-openUpload.addEventListener('click', () => uploadDialog.showModal());
+openUpload.addEventListener('click', () => {
+  if (!uploadSuccess.hidden) {
+    uploadContent.hidden = false;
+    uploadSuccess.hidden = true;
+    uploadStatus.textContent = '';
+    uploadDialog.setAttribute('aria-labelledby', 'upload-title');
+  }
+  uploadDialog.showModal();
+});
 filesInput.addEventListener('change', () => {
   pendingFiles = [...filesInput.files];
   uploadStatus.textContent = '';
@@ -214,7 +224,9 @@ $('#photo-form').addEventListener('submit', async event => {
   if (rejected || failed.length) {
     uploadStatus.classList.add('error');
     const results = [];
-    if (sent) results.push(sent === 1 ? '1 foto enviada.' : `${sent} fotos enviadas.`);
+    if (sent) results.push(sent === 1
+      ? '1 foto enviada. Obrigado por compartilhar esse momento com a gente!'
+      : `${sent} fotos enviadas. Obrigado por compartilhar esses momentos com a gente!`);
     if (rejected) results.push(rejected === 1
       ? 'Foto reprovada por possível nudez ou conteúdo sexual.'
       : `${rejected} fotos reprovadas por possível nudez ou conteúdo sexual.`);
@@ -224,8 +236,18 @@ $('#photo-form').addEventListener('submit', async event => {
     if (!failed.length) event.target.reset();
   } else {
     event.target.reset();
-    uploadStatus.textContent = sent === 1 ? 'Foto enviada!' : `${sent} fotos enviadas!`;
+    uploadStatus.textContent = '';
     uploadSubmit.textContent = 'Enviar fotos';
+    $('#photo-upload-success-count').textContent = sent === 1
+      ? 'Sua foto foi enviada com sucesso e agora faz parte do nosso álbum.'
+      : `Suas ${sent} fotos foram enviadas com sucesso e agora fazem parte do nosso álbum.`;
+    uploadContent.hidden = true;
+    uploadSuccess.hidden = false;
+    uploadDialog.setAttribute('aria-labelledby', 'photo-upload-success-heading');
+    if (uploadDialog.open) {
+      uploadSuccess.focus();
+      uploadDialog.scrollTop = 0;
+    }
   }
   if (sent) loadPhotos(true);
 });

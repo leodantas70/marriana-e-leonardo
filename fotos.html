@@ -57,20 +57,30 @@
   <noscript><p class="noscript">Ative o JavaScript para ver e enviar fotos.</p></noscript>
   <dialog id="photo-upload" aria-labelledby="upload-title">
     <button class="close-dialog" aria-label="Fechar envio de fotos" data-close-dialog>×</button>
-    <h2 id="upload-title">Compartilhe suas fotos</h2>
-    <form id="photo-form">
-      <label class="field">Escolha as fotos
-        <input id="photo-files" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple required aria-describedby="photo-formats">
-      </label>
-      <p class="form-help" id="photo-formats">JPG, PNG, WebP ou HEIC compatível com seu navegador. Até 12 MB por foto. As imagens passam por análise automática de conteúdo enquanto houver cota disponível.</p>
-      <label class="consent">
-        <input id="photo-consent" type="checkbox" required>
-        <span>Autorizo salvar estas fotos no Google Fotos dos noivos e exibi-las na galeria pública do casamento. Tenho permissão das pessoas retratadas para compartilhá-las.</span>
-      </label>
-      <p class="form-help">Para solicitar a remoção de uma foto, <a class="text-link" href="mailto:leodantas70@gmail.com">entre em contato com os noivos</a>.</p>
-      <p id="upload-status" class="feedback" role="status"></p>
-      <button class="button" id="upload-submit" type="submit">Enviar fotos</button>
-    </form>
+    <div id="photo-upload-content">
+      <h2 id="upload-title">Compartilhe suas fotos</h2>
+      <form id="photo-form">
+        <label class="field">Escolha as fotos
+          <input id="photo-files" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple required aria-describedby="photo-formats">
+        </label>
+        <p class="form-help" id="photo-formats">JPG, PNG, WebP ou HEIC compatível com seu navegador. Até 12 MB por foto. As imagens passam por análise automática de conteúdo enquanto houver cota disponível.</p>
+        <label class="consent">
+          <input id="photo-consent" type="checkbox" required>
+          <span>Autorizo salvar estas fotos no Google Fotos dos noivos e exibi-las na galeria pública do casamento. Tenho permissão das pessoas retratadas para compartilhá-las.</span>
+        </label>
+        <p class="form-help">Para solicitar a remoção de uma foto, <a class="text-link" href="mailto:leodantas70@gmail.com">entre em contato com os noivos</a>.</p>
+        <p id="upload-status" class="feedback" role="status"></p>
+        <button class="button" id="upload-submit" type="submit">Enviar fotos</button>
+      </form>
+    </div>
+    <section class="success-panel" id="photo-upload-success" hidden tabindex="-1" aria-labelledby="photo-upload-success-heading">
+      <span class="success-icon" aria-hidden="true">♡</span>
+      <h2 id="photo-upload-success-heading">Obrigado por compartilhar!</h2>
+      <p id="photo-upload-success-count"></p>
+      <p>Que alegria guardar esses momentos com você. Obrigado por fazer parte da nossa história!</p>
+      <p class="signature">Com carinho, Marianna e Leonardo</p>
+      <button class="button" type="button" data-close-dialog>Voltar ao álbum</button>
+    </section>
   </dialog>
   <dialog id="photo-viewer" class="photo-viewer" aria-label="Foto ampliada">
     <button class="close-dialog" aria-label="Fechar foto" data-close-dialog>×</button>
