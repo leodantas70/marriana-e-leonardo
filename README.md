@@ -41,7 +41,7 @@ A lista tem 35 presentes simbólicos de R$ 50 a R$ 2.000. O QR Code e o Pix Copi
 
 O cartão usa os links reutilizáveis do C6 fornecidos pelos noivos, cadastrados em `giftCardLinks` por valor do presente. Cada entrada contém `url` e `totalCents`, o total efetivamente cobrado no cartão. Esse total aparece na lista e antes de abrir o pagamento. Os presentes do mesmo valor compartilham o link correspondente. Uma data `expiresAt` pode ser configurada quando houver vencimento informado pelo banco.
 
-As imagens ilustrativas são de Jeremy Yap, Linh Le, Parth Savani, Annie Spratt e Pranav Kumar Jain, disponibilizadas sob a licença Unsplash. [Café](https://unsplash.com/photos/8gyHCIFpP0c) · [Vaso](https://unsplash.com/photos/a0rE64YJDA4) · [Sala](https://unsplash.com/photos/oGJLFNnD_Ek) · [Cozinha](https://unsplash.com/photos/W_e5mfPNisA) · [Quarto](https://unsplash.com/photos/pHcLOc_RzQ0)
+Cada presente usa uma foto ilustrativa diferente, disponibilizada sob a [licença Unsplash](https://unsplash.com/license). As fontes das 35 imagens estão nos [créditos das fotos](assets/presentes/creditos.json).
 
 ## Desenvolvimento local
 

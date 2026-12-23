@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -19,9 +19,9 @@ const staticFiles = new Map([
   ['/presentes.js', ['presentes.js', 'text/javascript; charset=utf-8']],
   ['/pix.js', ['pix.js', 'text/javascript; charset=utf-8']],
   ['/assets/qrcode.js', ['assets/qrcode.js', 'text/javascript; charset=utf-8']],
-  ...['cafe', 'flores', 'sala', 'cozinha', 'quarto'].map(name => [
-    `/assets/presentes/${name}.jpg`, [`assets/presentes/${name}.jpg`, 'image/jpeg'],
-  ]),
+  ...readdirSync(join(root, 'assets', 'presentes'))
+    .filter(name => /^[a-z0-9-]+\.jpg$/.test(name))
+    .map(name => [`/assets/presentes/${name}`, [`assets/presentes/${name}`, 'image/jpeg']]),
   ['/fotos.js', ['fotos.js', 'text/javascript; charset=utf-8']],
   ['/recados.js', ['recados.js', 'text/javascript; charset=utf-8']],
   ['/apresentacao.js', ['apresentacao.js', 'text/javascript; charset=utf-8']],
