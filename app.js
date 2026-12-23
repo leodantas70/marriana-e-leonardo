@@ -67,14 +67,38 @@ function element(tag, className, text) {
   return node;
 }
 
+function formatMobilePhone(value) {
+  let digits = value.replace(/\D/g, '');
+  if (digits.length > 11 && digits.startsWith('55')) digits = digits.slice(2);
+  digits = digits.slice(0, 11);
+  if (!digits) return '';
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+function maskMobilePhone(input) {
+  const raw = input.value;
+  let digitPosition = raw.slice(0, input.selectionStart ?? raw.length).replace(/\D/g, '').length;
+  if (raw.replace(/\D/g, '').length > 11 && raw.replace(/\D/g, '').startsWith('55')) digitPosition -= 2;
+  input.value = formatMobilePhone(raw);
+  let cursor = 0;
+  let digits = 0;
+  while (cursor < input.value.length && digits < Math.max(0, digitPosition)) {
+    if (/\d/.test(input.value[cursor])) digits++;
+    cursor++;
+  }
+  input.setSelectionRange(cursor, cursor);
+}
+
 function validateText(input) {
   let error = '';
   if (input.required && !input.value.trim()) error = 'Preencha este campo.';
-  else if (input.type === 'tel' && !/^\+?[\d\s().-]+$/.test(input.value.trim())) error = 'Informe um telefone válido.';
-  else if (input.type === 'tel' && !/^\d{8,15}$/.test(input.value.replace(/\D/g, ''))) error = 'Informe um telefone com DDD, entre 8 e 15 dígitos.';
+  else if (input.type === 'tel' && !/^\([1-9]{2}\) 9\d{4}-\d{4}$/.test(input.value)) error = 'Informe um celular com DDD no formato (38) 99999-9999.';
   else if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) error = 'Informe um e-mail válido.';
   input.setCustomValidity(error);
 }
 document.addEventListener('input', event => {
+  if (event.target.matches('input[type=tel]')) maskMobilePhone(event.target);
   if (event.target.matches('input:is([type=text], [type=tel], [type=email], :not([type])), textarea')) validateText(event.target);
 });

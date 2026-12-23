@@ -84,10 +84,38 @@ function field(labelText, name, type, value = '', autocomplete = '') {
   input.type = type;
   input.required = true;
   input.value = value;
-  input.maxLength = type === 'tel' ? 30 : 120;
+  input.maxLength = type === 'tel' ? 15 : 120;
   input.dataset.field = name.split('-')[0];
   if (autocomplete) input.autocomplete = autocomplete;
-  if (type === 'tel') input.inputMode = 'tel';
+  if (type === 'tel') {
+    input.inputMode = 'numeric';
+    input.placeholder = '(38) 99999-9999';
+    input.pattern = '\\([1-9]{2}\\) 9[0-9]{4}-[0-9]{4}';
+    input.value = formatMobilePhone(value);
+    input.addEventListener('paste', event => {
+      event.preventDefault();
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      const pasted = event.clipboardData.getData('text');
+      input.value = input.value.slice(0, start) + pasted + input.value.slice(end);
+      input.setSelectionRange(start + pasted.length, start + pasted.length);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    input.addEventListener('beforeinput', event => {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      if (start !== end) return;
+      if (event.inputType === 'deleteContentBackward' && start > 0 && /\D/.test(input.value[start - 1])) {
+        let previous = start - 1;
+        while (previous > 0 && /\D/.test(input.value[previous])) previous--;
+        input.setSelectionRange(previous, start);
+      } else if (event.inputType === 'deleteContentForward' && /\D/.test(input.value[start] || '')) {
+        let next = start;
+        while (next < input.value.length && /\D/.test(input.value[next])) next++;
+        input.setSelectionRange(start, Math.min(input.value.length, next + 1));
+      }
+    });
+  }
   label.append(input);
   return label;
 }
@@ -103,7 +131,7 @@ function renderGuestFields() {
     fieldset.append(element('legend', '', `Adulto ${i + 1}${i === 0 ? ' · responsável' : ''}`));
     fieldset.append(field('Nome completo', `name-${i}`, 'text', draft.name, `section-adult${i} name`));
     if (i === 0) {
-      fieldset.append(field('Telefone com DDD', `phone-${i}`, 'tel', draft.phone, `section-adult${i} tel`));
+      fieldset.append(field('Celular com DDD', `phone-${i}`, 'tel', draft.phone, `section-adult${i} tel-national`));
     }
     container.append(fieldset);
   }
